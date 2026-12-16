@@ -30,7 +30,6 @@ Tudo que muda numa campanha fica em **`src/config/campaign.ts`**:
 | Nome, linha de apoio e tema de cada produto | `products[].name`, `spec`, `theme` (`"light"` = estúdio claro, `"blue"` = estúdio azul) |
 | Recorte do produto, card de preço e selo | `products[].image`, `priceCard`, `badge` (PNGs em `public/recortes/`) |
 | Tamanho do card de preço na tela | `products[].priceCardWidth` |
-| Largura do pedestal branco sob o produto | `products[].pedestalWidth` |
 | Momento em que o preço cai (sincronia com a voz) | `products[].priceAt` (segundos) |
 | Textos das demais cenas e seus tempos | `scenes.*` |
 | Logo, selo da inauguração, fundo aéreo | `media.*` |

@@ -71,10 +71,10 @@ export type Product = {
   priceCard: string;
   /** Largura do card de preço na tela (px). */
   priceCardWidth: number;
-  /** Largura do pedestal branco sob o produto (px). */
-  pedestalWidth: number;
   /** Selo extra da arte (opcional). */
   badge: Badge | null;
+  /** Área do produto na tela, se precisar fugir do padrão (topo 545, altura 640). */
+  imageBox?: { top: number; height: number };
 };
 
 export const products: Product[] = [
@@ -91,7 +91,6 @@ export const products: Product[] = [
     image: "recortes/panela_produto.png",
     priceCard: "recortes/panela_preco.png",
     priceCardWidth: 720,
-    pedestalWidth: 620,
     badge: { src: "recortes/panela_selo.png", width: 250, side: "left", top: 560 },
   },
   {
@@ -107,7 +106,6 @@ export const products: Product[] = [
     image: "recortes/jarra_produto.png",
     priceCard: "recortes/jarra_preco.png",
     priceCardWidth: 760,
-    pedestalWidth: 430,
     badge: null,
   },
   {
@@ -123,7 +121,6 @@ export const products: Product[] = [
     image: "recortes/chaleira_produto.png",
     priceCard: "recortes/chaleira_preco.png",
     priceCardWidth: 640,
-    pedestalWidth: 560,
     badge: null,
   },
   {
@@ -139,7 +136,6 @@ export const products: Product[] = [
     image: "recortes/tacas_produto.png",
     priceCard: "recortes/tacas_preco.png",
     priceCardWidth: 760,
-    pedestalWidth: 660,
     badge: null,
   },
   {
@@ -155,7 +151,8 @@ export const products: Product[] = [
     image: "recortes/ventilador_produto.png",
     priceCard: "recortes/ventilador_preco.png",
     priceCardWidth: 700,
-    pedestalWidth: 440,
+    // 35% maior que o padrão (640 → 864); a base fica atrás do card de preço quando ele cai
+    imageBox: { top: 456, height: 864 },
     badge: { src: "recortes/ventilador_selo.png", width: 270, side: "left", top: 560 },
   },
 ];

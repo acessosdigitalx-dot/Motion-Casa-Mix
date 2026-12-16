@@ -6,15 +6,12 @@ import { HeavyDrop } from "../components/HeavyDrop";
 import { Pill } from "../components/Pill";
 import { RisingSmoke } from "../components/Smoke";
 import { Studio } from "../components/Studio";
-import { WhitePedestal } from "../components/WhitePedestal";
 import { pop, ramp } from "../lib/motion";
 import { f } from "../lib/time";
 import { colors, fonts } from "../theme";
 
-/** Área do produto na tela (a base do produto encosta no tampo do pedestal). */
-const BOX = { top: 540, width: 900, height: 522 };
-/** Pedestal branco sob o produto. */
-const PEDESTAL_Y = BOX.top + BOX.height - 4;
+/** Área do produto na tela. */
+const BOX = { top: 545, width: 940, height: 640 };
 /** Linha de base do card de preço (onde ele "pousa"). */
 const PRICE_BASE = 1598;
 
@@ -28,11 +25,12 @@ export const ProductScene: React.FC<{ product: Product; index: number }> = ({ pr
   const L = f(product.to) - f(product.from);
   const land = f(product.priceAt) - f(product.from);
   const light = product.theme === "light";
+  const box = { ...BOX, ...product.imageBox };
   const ink = light ? colors.navy : colors.white;
 
   const prodIn = pop(frame, 0, 9, 150);
   const prodScale = interpolate(prodIn, [0, 1], [0.12, 1]) * (1 + frame * 0.00045);
-  const pedIn = pop(frame, 0, 13, 190);
+  const float = Math.sin(frame / 30 + index) * 6;
   const nameIn = pop(frame, 5, 14, 180);
   const specIn = pop(frame, 12, 13, 200);
   const badgeIn = pop(frame, 15, 10, 180);
@@ -46,29 +44,34 @@ export const ProductScene: React.FC<{ product: Product; index: number }> = ({ pr
       <Studio theme={product.theme} />
       {!light && <RisingSmoke count={8} bottom={1350} rise={850} opacity={0.2} size={560} seed={`rs-${product.id}`} />}
 
-      {/* pedestal branco */}
-      <WhitePedestal
-        x={540}
-        y={PEDESTAL_Y}
-        width={product.pedestalWidth}
-        light={light}
-        style={{ transform: `translateY(${(1 - pedIn) * 260}px)`, opacity: Math.min(1, pedIn * 2.5) }}
+      {/* sombra no piso */}
+      <div
+        style={{
+          position: "absolute",
+          left: 540 - 380,
+          top: box.top + box.height - 40,
+          width: 760,
+          height: 90,
+          borderRadius: "50%",
+          background: `radial-gradient(closest-side, ${light ? "rgba(10,30,110,0.35)" : "rgba(0,0,0,0.6)"}, rgba(0,0,0,0))`,
+          transform: `scale(${prodIn})`,
+        }}
       />
 
-      <Explosion at={0} x={540} y={BOX.top + BOX.height * 0.5} scale={1.15} sparks={40} fire={light ? "light" : true} seed={`ex-${product.id}`} />
+      <Explosion at={0} x={540} y={box.top + box.height * 0.5} scale={1.15} sparks={40} fire={light ? "light" : true} seed={`ex-${product.id}`} />
 
       {/* produto */}
       <div
         style={{
           position: "absolute",
-          left: 540 - BOX.width / 2,
-          top: BOX.top,
-          width: BOX.width,
-          height: BOX.height,
-          transform: `scale(${prodScale})`,
-          transformOrigin: "50% 100%",
+          left: 540 - box.width / 2,
+          top: box.top,
+          width: box.width,
+          height: box.height,
+          transform: `translateY(${float}px) scale(${prodScale})`,
+          transformOrigin: "50% 60%",
           opacity: ramp(frame, 0, 3),
-          filter: `drop-shadow(0 12px 14px ${light ? "rgba(10,30,110,0.3)" : "rgba(0,0,0,0.5)"})`,
+          filter: `drop-shadow(0 26px 28px ${light ? "rgba(10,30,110,0.35)" : "rgba(0,0,0,0.55)"})`,
         }}
       >
         <Img src={staticFile(product.image)} style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "50% 100%" }} />

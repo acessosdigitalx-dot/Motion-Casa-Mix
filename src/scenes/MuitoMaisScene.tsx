@@ -13,8 +13,8 @@ import { colors, gradients } from "../theme";
  * trilho de preço amarelo e LED. Ajuste posição/tamanho aqui.
  */
 const G = {
-  left: 22,
-  width: 600,
+  left: 14,
+  width: 520,
   header: 572, // topo da placa com a logo
   boards: [1000, 1372, 1744], // topo (superfície) de cada prateleira
 };
@@ -219,75 +219,19 @@ const Gondola: React.FC = () => {
   );
 };
 
-/** Pedestal cilíndrico (dois degraus) do ventilador. */
-const Pedestal: React.FC<{ x: number; top: number; width: number; height: number }> = ({ x, top, width, height }) => {
-  const cap = 64;
-  const side = `linear-gradient(90deg, ${colors.ink} 0%, ${colors.blue} 25%, #5B82FF 42%, ${colors.royal} 60%, ${colors.navy} 100%)`;
-  return (
-    <div style={{ position: "absolute", left: x - width / 2, top, width, height: height + cap }}>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: cap / 2,
-          width,
-          height,
-          borderRadius: `0 0 50% 50% / 0 0 ${cap / 2}px ${cap / 2}px`,
-          background: side,
-          boxShadow: "0 30px 40px rgba(0,0,0,0.6)",
-        }}
-      />
-      {/* faixa amarela com LED */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          width,
-          top: cap / 2 + height * 0.18,
-          height: 30,
-          background: `linear-gradient(90deg, #B37400 0%, ${colors.yellow} 30%, ${colors.yellowLight} 45%, ${colors.yellow} 62%, #B37400 100%)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 20,
-          right: 20,
-          top: cap / 2 + height * 0.7,
-          height: 5,
-          borderRadius: 3,
-          background: "#FFFBE6",
-          boxShadow: `0 0 10px #FFF3A0, 0 0 24px ${colors.yellow}`,
-        }}
-      />
-      {/* tampo */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width,
-          height: cap,
-          borderRadius: "50%",
-          background: "radial-gradient(70% 70% at 45% 35%, #FFFFFF 0%, #E6ECF8 45%, #B9C6E2 100%)",
-          boxShadow: `0 0 0 5px ${colors.yellow}, 0 0 30px rgba(255,210,31,0.6)`,
-        }}
-      />
-    </div>
-  );
-};
-
 type Slot = { id: string; x: number; bottom: number; h: number; at: number; shadow: number };
 
 const b = (i: number) => G.boards[i] - LIP / 2;
 /** Posições dos produtos (x = centro, bottom = onde pousa, h = altura). */
 const SLOTS: Slot[] = [
-  { id: "chaleira", x: G.left + 175, bottom: b(0), h: 262, at: 3, shadow: 220 },
-  { id: "jarra", x: G.left + 445, bottom: b(0), h: 288, at: 6, shadow: 150 },
-  { id: "panela", x: G.left + G.width / 2, bottom: b(1), h: 290, at: 9, shadow: 330 },
-  { id: "tacas", x: G.left + G.width / 2, bottom: b(2), h: 270, at: 12, shadow: 460 },
+  { id: "chaleira", x: G.left + 140, bottom: b(0), h: 232, at: 3, shadow: 200 },
+  { id: "jarra", x: G.left + 340, bottom: b(0), h: 285, at: 6, shadow: 140 },
+  { id: "panela", x: G.left + G.width / 2, bottom: b(1), h: 262, at: 9, shadow: 300 },
+  { id: "tacas", x: G.left + G.width / 2, bottom: b(2), h: 238, at: 12, shadow: 420 },
 ];
-const FAN = { x: 836, pedTop: 1620, pedWidth: 420, pedHeight: 130, h: 900, at: 12 };
+/** Ventilador de pé no chão, com a altura da gôndola (do topo da placa até o piso). */
+const FLOOR = G.boards[G.boards.length - 1] + FRONT + 26;
+const FAN = { x: 726, bottom: FLOOR, h: FLOOR - G.header, at: 12 };
 
 const ContactShadow: React.FC<{ x: number; y: number; w: number; k: number }> = ({ x, y, w, k }) => (
   <div
@@ -339,14 +283,13 @@ const ProductImg: React.FC<{ product: Product; x: number; bottom: number; h: num
   );
 };
 
-/** 19,4–20,65 s · "E muito mais!" — produtos na gôndola, ventilador no pedestal. */
+/** 19,4–20,65 s · "E muito mais!" — produtos na gôndola, ventilador ao lado com a altura dela. */
 export const MuitoMaisScene: React.FC = () => {
   const frame = useCurrentFrame();
   const s = scenes.muitoMais;
   const at = f(s.at) - f(s.from);
   const t = slam(frame, at, { from: 2.2 });
   const shelfIn = pop(frame, 0, 14, 160);
-  const pedIn = pop(frame, 4, 14, 160);
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
   const fan = byId["ventilador"];
 
@@ -369,17 +312,14 @@ export const MuitoMaisScene: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - shelfIn) * 600}px)`, opacity: Math.min(1, shelfIn * 2) }}>
         <Gondola />
       </div>
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - pedIn) * 600}px)`, opacity: Math.min(1, pedIn * 2) }}>
-        <Pedestal x={FAN.x} top={FAN.pedTop} width={FAN.pedWidth} height={FAN.pedHeight} />
-      </div>
 
       {SLOTS.map((slot) => {
         const p = byId[slot.id];
         return p ? <ProductImg key={slot.id} product={p} {...slot} /> : null;
       })}
-      {fan && <ProductImg product={fan} x={FAN.x} bottom={FAN.pedTop + 36} h={FAN.h} at={FAN.at} shadow={300} />}
+      {fan && <ProductImg product={fan} x={FAN.x} bottom={FAN.bottom} h={FAN.h} at={FAN.at} shadow={420} />}
 
-      {[...SLOTS, { id: "ventilador", x: FAN.x, bottom: FAN.pedTop + 36, at: FAN.at }].map((slot) => (
+      {[...SLOTS, { id: "ventilador", x: FAN.x, bottom: FAN.bottom, at: FAN.at }].map((slot) => (
         <Explosion key={`ex-${slot.id}`} at={slot.at + 5} x={slot.x} y={slot.bottom - 20} scale={0.28} rays={8} sparks={12} seed={`mm-${slot.id}`} />
       ))}
 
