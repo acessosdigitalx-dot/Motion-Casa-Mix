@@ -30,6 +30,7 @@ Tudo que muda numa campanha fica em **`src/config/campaign.ts`**:
 | Nome, linha de apoio e tema de cada produto | `products[].name`, `spec`, `theme` (`"light"` = estúdio claro, `"blue"` = estúdio azul) |
 | Recorte do produto, card de preço e selo | `products[].image`, `priceCard`, `badge` (PNGs em `public/recortes/`) |
 | Tamanho do card de preço na tela | `products[].priceCardWidth` |
+| Largura do pedestal branco sob o produto | `products[].pedestalWidth` |
 | Momento em que o preço cai (sincronia com a voz) | `products[].priceAt` (segundos) |
 | Textos das demais cenas e seus tempos | `scenes.*` |
 | Logo, selo da inauguração, fundo aéreo | `media.*` |
@@ -37,6 +38,9 @@ Tudo que muda numa campanha fica em **`src/config/campaign.ts`**:
 | Cores e fontes | `src/theme.ts` |
 
 ## Recortes das artes
+
+A jarra vem de uma foto de produto (`public/fotos/jarra_foto.png`), recortada por `scripts/cutout_jarra_foto.py`
+(tira a mão e o garfo acima da boca da jarra, a tampa e o bege da cozinha visto pelo vidro).
 
 As artes oficiais ficam em `public/artes/`. Os elementos animados (produto, card de preço, selos, lockup "MEGA INAUGURAÇÃO" e logo) são recortados delas:
 
