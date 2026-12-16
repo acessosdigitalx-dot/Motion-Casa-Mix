@@ -20,8 +20,10 @@ export const ImpactSmoke: React.FC<{
    * "front": poeira rasteira que se espalha para os lados NA FRENTE, sem cobrir o conteúdo.
    */
   layer?: "back" | "front";
+  /** Fumaça mais escura (para fundos claros). */
+  dark?: boolean;
   style?: React.CSSProperties;
-}> = ({ at, width = 700, puffs, life = 85, seed = "s", opacity = 0.9, dust = true, layer = "back", style }) => {
+}> = ({ at, width = 700, puffs, life = 85, seed = "s", opacity = 0.9, dust = true, layer = "back", dark, style }) => {
   const frame = useCurrentFrame();
   const d = frame - at;
   if (d < 0 || d > life + 20) return null;
@@ -29,7 +31,7 @@ export const ImpactSmoke: React.FC<{
   const count = puffs ?? (front ? 8 : 12);
 
   return (
-    <div style={{ position: "absolute", left: "50%", width: 0, height: 0, pointerEvents: "none", ...style }}>
+    <div style={{ position: "absolute", left: "50%", width: 0, height: 0, pointerEvents: "none", filter: dark ? "brightness(0.68) saturate(1.6)" : undefined, ...style }}>
       {new Array(count).fill(0).map((_, i) => {
         const r1 = random(`${seed}-${layer}-a-${i}`);
         const r2 = random(`${seed}-${layer}-b-${i}`);

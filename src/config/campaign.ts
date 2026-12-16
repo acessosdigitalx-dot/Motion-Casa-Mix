@@ -17,107 +17,139 @@ export const media = {
   narration: "media/ElevenLabs_Motion_Casa_Mix.mp3",
   heliVideo: "media/CASAMIX helicoptero reveal letreiro v1.mp4",
   locationVideo: "media/CASAMIX localizacao motion v1.mp4",
-  /** Para usar o logo oficial, coloque o PNG em public/ e informe o caminho, ex.: "logo/casamix.png". */
-  logoImage: null as string | null,
+  /** Logo original (recortado do vídeo oficial de localização). */
+  logo: "recortes/logo_casamix.png",
+  /** Selo "MEGA INAUGURAÇÃO · 18/12 - A PARTIR DAS 09H" recortado das artes. */
+  lockup: "recortes/lockup_inauguracao.png",
+  /** Selo "SÃO SOMENTE 100 UNIDADES" recortado das artes. */
+  unidades: "recortes/unidades_100.png",
+  /** Imagem aérea de Gurupi usada no fechamento (troque por outra foto se quiser). */
+  aerial: "fundo/aereo_gurupi.jpg",
 };
 
 export const brand = {
   name: "CASA MIX",
   instagram: "@casamixgpi",
-  city: "Gurupi - TO",
+  address: "Av. Goiás, entre as ruas",
+  address2: "3 e 4 / Gurupi - TO",
 };
 
 /* ------------------------------------------------------------------ */
 /*  PRODUTOS                                                           */
+/*  Os recortes (public/recortes) saem das artes oficiais (public/artes)
+ *  via scripts/extract_cutouts.py. Para trocar um produto, troque os PNGs. */
 /* ------------------------------------------------------------------ */
 
-export type ProductArtKind = "panela" | "jarra" | "chaleira" | "tacas" | "fruteira";
+export type Badge = {
+  src: string;
+  /** Largura na tela (px). */
+  width: number;
+  side: "left" | "right";
+  /** Posição vertical do topo (px). */
+  top: number;
+};
 
 export type Product = {
   id: string;
-  /** Nome em destaque (use \n para quebrar linha). */
   name: string;
-  /** Especificação curta (litragem, material, quantidade). */
+  /** Linha de apoio abaixo do nome ("" para esconder). */
   spec: string;
-  /** Valor em reais, só o número inteiro. */
+  /** Valor (referência; o preço exibido é o card recortado da arte). */
   price: number;
-  /** Centavos exibidos ao lado do preço. */
-  cents: string;
   /** Início e fim da cena (s). */
   from: number;
   to: number;
-  /** Momento em que o bloco do preço TOCA o chão (s): quando a voz fala o valor. */
+  /** Momento em que o card de preço TOCA o chão (s): quando a voz fala o valor. */
   priceAt: number;
-  /**
-   * Foto do produto (PNG com fundo transparente de preferência) dentro de public/,
-   * ex.: "produtos/panela.png". Enquanto for null, usamos a ilustração vetorial.
-   */
-  image: string | null;
-  art: ProductArtKind;
+  /** Fundo no estilo da arte: estúdio claro ou estúdio azul. */
+  theme: "light" | "blue";
+  /** Arte completa de referência. */
+  art: string;
+  /** Recorte do produto. */
+  image: string;
+  /** Recorte do card de preço da arte. */
+  priceCard: string;
+  /** Largura do card de preço na tela (px). */
+  priceCardWidth: number;
+  /** Selo extra da arte (opcional). */
+  badge: Badge | null;
 };
 
 export const products: Product[] = [
   {
     id: "panela",
-    name: "PANELA DE\nPRESSÃO",
-    spec: "4,5 LITROS",
+    name: "Panela de Pressão",
+    spec: "",
     price: 20,
-    cents: ",00",
     from: 5.1,
     to: 7.7,
     priceAt: 6.85,
-    image: null,
-    art: "panela",
+    theme: "light",
+    art: "artes/panela.jpg",
+    image: "recortes/panela_produto.png",
+    priceCard: "recortes/panela_preco.png",
+    priceCardWidth: 720,
+    badge: { src: "recortes/panela_selo.png", width: 250, side: "left", top: 560 },
   },
   {
-    // ⚠️ CONFIRMAR NOME: no áudio soa como "[kit] de jarra com talheres".
     id: "jarra",
-    name: "KIT DE JARRA",
-    spec: "COM TALHERES",
+    name: "Kit Jarra com Talheres",
+    spec: "Jarra de vidro + kit de talheres",
     price: 15,
-    cents: ",00",
     from: 7.7,
     to: 10.9,
     priceAt: 9.5,
-    image: null,
-    art: "jarra",
+    theme: "light",
+    art: "artes/jarra.jpg",
+    image: "recortes/jarra_produto.png",
+    priceCard: "recortes/jarra_preco.png",
+    priceCardWidth: 760,
+    badge: { src: "recortes/jarra_detalhe.png", width: 230, side: "right", top: 760 },
   },
   {
     id: "chaleira",
-    name: "CHALEIRA\nELÉTRICA",
-    spec: "INOX · 2 LITROS",
+    name: "Chaleira Elétrica",
+    spec: "Inox · 2 litros",
     price: 15,
-    cents: ",00",
     from: 10.9,
     to: 13.1,
     priceAt: 12.2,
-    image: null,
-    art: "chaleira",
+    theme: "blue",
+    art: "artes/chaleira.jpg",
+    image: "recortes/chaleira_produto.png",
+    priceCard: "recortes/chaleira_preco.png",
+    priceCardWidth: 640,
+    badge: null,
   },
   {
     id: "tacas",
-    name: "KIT COM\n6 TAÇAS",
-    spec: "340 ML",
+    name: "Kit com 6 Taças",
+    spec: "340 ml",
     price: 25,
-    cents: ",00",
     from: 13.1,
     to: 16.8,
     priceAt: 15.7,
-    image: null,
-    art: "tacas",
+    theme: "blue",
+    art: "artes/tacas.jpg",
+    image: "recortes/tacas_produto.png",
+    priceCard: "recortes/tacas_preco.png",
+    priceCardWidth: 760,
+    badge: null,
   },
   {
-    // ⚠️ CONFIRMAR NOME: no áudio soa como "fruteira com pedestal".
-    id: "fruteira",
-    name: "FRUTEIRA COM\nPEDESTAL",
+    id: "ventilador",
+    name: "Ventilador de Pedestal",
     spec: "",
     price: 25,
-    cents: ",00",
     from: 16.8,
     to: 19.4,
     priceAt: 18.25,
-    image: null,
-    art: "fruteira",
+    theme: "light",
+    art: "artes/ventilador.jpg",
+    image: "recortes/ventilador_produto.png",
+    priceCard: "recortes/ventilador_preco.png",
+    priceCardWidth: 700,
+    badge: { src: "recortes/ventilador_selo.png", width: 270, side: "left", top: 560 },
   },
 ];
 
@@ -143,9 +175,10 @@ export const scenes = {
     to: 5.1,
     // "Vem aí a mega inauguração da Casa Mix!"
     kicker: { text: "VEM AÍ A", at: 2.25 },
-    line1: { text: "MEGA", at: 2.9 },
-    line2: { text: "INAUGURAÇÃO", at: 3.3 },
-    line3: { text: "DA CASA MIX", at: 4.15 },
+    /** Selo "MEGA INAUGURAÇÃO" explode na tela em "mega". */
+    lockupAt: 2.9,
+    /** Logo entra em "da Casa Mix". */
+    logoAt: 4.15,
     /** Trecho do vídeo do helicóptero (s do clipe) e velocidade. */
     clipStart: 0.8,
     playbackRate: 1.45,
@@ -163,7 +196,7 @@ export const scenes = {
     // "É nesta sexta-feira, às 9 da manhã"
     kicker: { text: "É NESTA", at: 20.68 },
     weekday: { text: "SEXTA-FEIRA", at: 20.8 },
-    day: { text: "DIA 18", at: 21.15 },
+    day: { text: "18/12", at: 21.15 },
     hour: { text: "9H", at: 21.98 },
     hourSuffix: { text: "DA MANHÃ", at: 22.25 },
   },
@@ -193,18 +226,14 @@ export const scenes = {
     label: { text: "PREÇO ÚNICO", at: 31.6 },
     /** Os três blocos caem nas batidas fortes do jingle. */
     prices: [
-      { price: 15, at: 31.98 },
-      { price: 20, at: 32.71 },
-      { price: 25, at: 33.43 },
+      { card: "recortes/jarra_preco.png", at: 31.98 },
+      { card: "recortes/panela_preco.png", at: 32.71 },
+      { card: "recortes/ventilador_preco.png", at: 33.43 },
     ],
     infoAt: 34.2,
-    info: {
-      when: "SEXTA, DIA 18 · 9H",
-      where: "AV. GOIÁS · ENTRE AS RUAS 3 E 4",
-      city: "CENTRÃO DE GURUPI - TO",
-    },
+    date: "SEXTA · 18/12 · A PARTIR DAS 09H",
   },
 };
 
-/** Transições com faixa diagonal nas mudanças de bloco (s). */
-export const wipes = [2.2, 5.1, 19.4, 22.65, 25.5, 29.3];
+/** Flashes de transição nas mudanças de bloco (s). Cada produto já entra com explosão própria. */
+export const flashCuts = [2.2, 19.4, 22.65, 25.5, 29.3];

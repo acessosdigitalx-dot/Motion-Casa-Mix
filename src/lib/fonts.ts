@@ -1,14 +1,12 @@
 import { continueRender, delayRender, staticFile } from "remotion";
 
-const faces: { family: string; file: string; weight: string }[] = [
-  { family: "Anton", file: "anton-latin-400-normal.woff2", weight: "400" },
-  { family: "Archivo Black", file: "archivo-black-latin-400-normal.woff2", weight: "400" },
-  { family: "Montserrat", file: "montserrat-latin-600-normal.woff2", weight: "600" },
-  { family: "Montserrat", file: "montserrat-latin-700-normal.woff2", weight: "700" },
-  { family: "Montserrat", file: "montserrat-latin-800-normal.woff2", weight: "800" },
-  { family: "Montserrat", file: "montserrat-latin-900-normal.woff2", weight: "900" },
-  { family: "Fredoka", file: "fredoka-latin-600-normal.woff2", weight: "600" },
-  { family: "Fredoka", file: "fredoka-latin-700-normal.woff2", weight: "700" },
+const faces: { family: string; file: string; weight: string; style: string }[] = [
+  { family: "Montserrat", file: "montserrat-latin-700-normal.woff2", weight: "700", style: "normal" },
+  { family: "Montserrat", file: "montserrat-latin-800-normal.woff2", weight: "800", style: "normal" },
+  { family: "Montserrat", file: "montserrat-latin-900-normal.woff2", weight: "900", style: "normal" },
+  { family: "Montserrat", file: "montserrat-latin-700-italic.woff2", weight: "700", style: "italic" },
+  { family: "Montserrat", file: "montserrat-latin-800-italic.woff2", weight: "800", style: "italic" },
+  { family: "Montserrat", file: "montserrat-latin-900-italic.woff2", weight: "900", style: "italic" },
 ];
 
 let started = false;
@@ -22,6 +20,7 @@ export const loadFonts = () => {
     faces.map((f) => {
       const face = new FontFace(f.family, `url(${staticFile(`fonts/${f.file}`)}) format('woff2')`, {
         weight: f.weight,
+        style: f.style,
       });
       return face.load().then((loaded) => document.fonts.add(loaded));
     }),

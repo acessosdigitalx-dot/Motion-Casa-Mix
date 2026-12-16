@@ -17,38 +17,56 @@ Tudo que muda numa campanha fica em **`src/config/campaign.ts`**:
 
 | O quê | Campo |
 |---|---|
-| Nome, especificação e preço de cada produto | `products[].name`, `spec`, `price`, `cents` |
-| Foto do produto | `products[].image`: coloque o PNG em `public/produtos/` e informe `"produtos/arquivo.png"` (sem foto, aparece a ilustração vetorial) |
+| Nome, linha de apoio e tema de cada produto | `products[].name`, `spec`, `theme` (`"light"` = estúdio claro, `"blue"` = estúdio azul) |
+| Recorte do produto, card de preço e selo | `products[].image`, `priceCard`, `badge` (PNGs em `public/recortes/`) |
+| Tamanho do card de preço na tela | `products[].priceCardWidth` |
 | Momento em que o preço cai (sincronia com a voz) | `products[].priceAt` (segundos) |
 | Textos das demais cenas e seus tempos | `scenes.*` |
-| Logo oficial em PNG | `media.logoImage` (sem ele, usamos o letreiro recriado em vetor) |
+| Logo, selo da inauguração, fundo aéreo | `media.*` |
+| Instagram e endereço da barra de serviço | `brand.*` |
 | Cores e fontes | `src/theme.ts` |
+
+## Recortes das artes
+
+As artes oficiais ficam em `public/artes/`. Os elementos animados (produto, card de preço, selos, lockup "MEGA INAUGURAÇÃO" e logo) são recortados delas:
+
+```bash
+pip install rembg onnxruntime opencv-python-headless   # modelo birefnet-general em ~/.u2net
+ffmpeg -sseof -0.05 -i "public/media/CASAMIX localizacao motion v1.mp4" -frames:v 1 /tmp/ultimo_quadro.png
+python3 scripts/extract_cutouts.py /tmp/ultimo_quadro.png   # recorta tudo (o logo sai do último quadro)
+python3 scripts/fix_cutouts.py        # ajustes finos (alça da chaleira, jarra, card das taças)
+python3 scripts/upscale_cutouts.py    # amplia 2x para os cards ficarem nítidos
+```
+
+Para uma arte nova, ajuste as caixas de corte em `scripts/extract_cutouts.py`.
 
 ## Linha do tempo (narração → cena)
 
 | Tempo (s) | Fala | Cena |
 |---|---|---|
-| 0,0–2,2 | "Não compre nada antes do dia 18!" | Gancho: "18" cai como bloco |
-| 2,2–5,1 | "Vem aí a mega inauguração da Casa Mix!" | Vídeo do helicóptero + títulos 3D |
-| 5,1–19,4 | 5 produtos com preço | Produto no pedestal, preço cai na palavra do valor |
-| 19,4–20,65 | "E muito mais!" | Todos os produtos juntos |
-| 20,65–22,65 | "É nesta sexta-feira, às 9 da manhã" | Data + bloco "9H" |
-| 22,65–25,5 | "Avenida Goiás, entre as ruas 3 e 4, no Centrão de Gurupi" | Vídeo de localização |
+| 0,0–2,2 | "Não compre nada antes do dia 18!" | Gancho: "18" cai com explosão e flash |
+| 2,2–5,1 | "Vem aí a mega inauguração da Casa Mix!" | Vídeo do helicóptero + selo "MEGA INAUGURAÇÃO" explodindo + logo |
+| 5,1–19,4 | Panela, jarra, chaleira, taças e ventilador | Cada produto entra com explosão; o card de preço da arte cai na palavra do valor |
+| 19,4–20,65 | "E muito mais!" | Todos os produtos explodindo juntos |
+| 20,65–22,65 | "É nesta sexta-feira, às 9 da manhã" | Data 18/12 + bloco "9H" |
+| 22,65–25,5 | "Avenida Goiás, entre as ruas 3 e 4, no Centrão de Gurupi" | Vídeo oficial de localização |
 | 25,5–29,3 | "Um produto por CPF. Chegue cedo…" | Regras e urgência |
-| 29,3–36,6 | Jingle "Se tá barato, tá na Casa Mix!" | Logo, preço único (3 blocos nas batidas) e serviço |
+| 29,3–36,6 | Jingle "Se tá barato, tá na Casa Mix!" | Vista aérea de Gurupi + logo original + preços + serviço |
 
 ## Estrutura
 
 ```
 src/
-  config/campaign.ts      ← textos, preços, imagens e tempos
-  theme.ts                ← cores e fontes
-  CasaMixPromo.tsx        ← composição principal (áudio, cenas, tremor, transições)
-  components/             ← Text3D, PriceBlock, HeavyDrop, Smoke, Background, Logo, Pill, Wipe…
+  config/campaign.ts      ← textos, produtos, recortes e tempos
+  theme.ts                ← cores e fontes (padrão das artes)
+  CasaMixPromo.tsx        ← composição principal (áudio, cenas, tremor, flashes)
+  components/             ← FX (explosão, flash, brilho, reflexos), Studio, InfoBar, Text3D, Pill, HeavyDrop, Smoke…
   scenes/                 ← uma cena por bloco da narração
-  products/ProductArt.tsx ← ilustrações provisórias dos produtos
 public/
+  artes/                  ← artes oficiais dos produtos
+  recortes/               ← elementos recortados das artes + logo
+  fundo/                  ← vista aérea de Gurupi (do vídeo de localização, sem o texto)
   media/                  ← áudio e vídeos oficiais
-  fx/                     ← sprites de fumaça (gerados por scripts/gen_smoke.py)
-  fonts/                  ← Anton, Archivo Black, Montserrat, Fredoka (locais)
+  fx/                     ← sprites de fumaça (scripts/gen_smoke.py)
+  fonts/                  ← Montserrat (local)
 ```

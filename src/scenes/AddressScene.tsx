@@ -16,7 +16,7 @@ export const AddressScene: React.FC = () => {
       <OffthreadVideo src={staticFile(media.locationVideo)} muted trimBefore={f(s.clipStart)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 1712, display: "flex", justifyContent: "center" }}>
         <div style={{ transform: `translateY(${(1 - tag) * 120}px) scale(${0.7 + 0.3 * tag})`, opacity: Math.min(1, tag * 2) }}>
-          <Pill text={s.tag.text} size={46} />
+          <Pill text={s.tag.text} size={44} />
         </div>
       </div>
     </AbsoluteFill>

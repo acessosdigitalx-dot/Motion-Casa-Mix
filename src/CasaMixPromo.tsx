@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { media, products, scenes, wipes } from "./config/campaign";
-import { Wipe } from "./components/Wipe";
+import { flashCuts, media, products, scenes } from "./config/campaign";
+import { FlashCut } from "./components/FX";
 import { loadFonts } from "./lib/fonts";
 import { shakeAt } from "./lib/motion";
 import { f } from "./lib/time";
@@ -63,8 +63,8 @@ export const CasaMixPromo: React.FC = () => {
         </Sequence>
       </AbsoluteFill>
 
-      {wipes.map((w) => (
-        <Wipe key={w} at={f(w)} />
+      {flashCuts.map((t) => (
+        <FlashCut key={t} at={f(t)} />
       ))}
     </AbsoluteFill>
   );

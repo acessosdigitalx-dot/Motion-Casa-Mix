@@ -16,14 +16,15 @@ export const HeavyDrop: React.FC<{
   shadowWidth?: number;
   smokeWidth?: number;
   smoke?: boolean;
+  darkSmoke?: boolean;
   seed?: string;
   style?: React.CSSProperties;
-}> = ({ land, children, fall, height, tilt, shadowWidth = 600, smokeWidth = 760, smoke = true, seed = "drop", style }) => {
+}> = ({ land, children, fall, height, tilt, shadowWidth = 600, smokeWidth = 760, smoke = true, darkSmoke, seed = "drop", style }) => {
   const frame = useCurrentFrame();
   const m = heavyDrop(frame, land, { fall, height, tilt });
   return (
     <div style={{ position: "relative", display: "flex", justifyContent: "center", ...style }}>
-      {smoke && <ImpactSmoke at={land} width={smokeWidth} seed={seed} layer="back" style={{ top: "100%", marginTop: -10 }} />}
+      {smoke && <ImpactSmoke at={land} width={smokeWidth} seed={seed} dark={darkSmoke} layer="back" style={{ top: "100%", marginTop: -10 }} />}
       {/* sombra de contato */}
       <div
         style={{
@@ -48,7 +49,7 @@ export const HeavyDrop: React.FC<{
       >
         {children}
       </div>
-      {smoke && <ImpactSmoke at={land} width={smokeWidth} seed={seed} layer="front" style={{ top: "100%", marginTop: -6 }} />}
+      {smoke && <ImpactSmoke at={land} width={smokeWidth} seed={seed} dark={darkSmoke} layer="front" style={{ top: "100%", marginTop: -6 }} />}
     </div>
   );
 };

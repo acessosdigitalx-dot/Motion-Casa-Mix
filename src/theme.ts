@@ -1,29 +1,29 @@
-/** Paleta e tipografia da Casa Mix (extraídas da fachada e dos vídeos oficiais). */
+/** Paleta e tipografia no padrão das artes oficiais da inauguração. */
 export const colors = {
-  royal: "#1638C4",
-  blue: "#0F2A9E",
-  navy: "#0A1A6B",
-  night: "#050C3A",
-  ink: "#030722",
-  yellow: "#FFC61A",
-  yellowLight: "#FFE36B",
-  yellowDeep: "#F09A00",
+  royal: "#2152F0",
+  blue: "#1438C8",
+  navy: "#0B1F8C",
+  night: "#06114F",
+  ink: "#030A2E",
+  yellow: "#FFD21F",
+  yellowLight: "#FFEC6E",
+  yellowDeep: "#F5A400",
   white: "#FFFFFF",
+  paper: "#F3F6FC",
 };
 
 export const fonts = {
-  /** Títulos altos e condensados. */
-  display: "Anton, Impact, sans-serif",
-  /** Números e blocos de preço. */
-  block: "'Archivo Black', 'Arial Black', sans-serif",
-  /** Textos de apoio. */
+  /** Títulos e números (usar com peso 900 e itálico, como nas artes). */
+  display: "Montserrat, Arial, sans-serif",
   body: "Montserrat, Arial, sans-serif",
-  /** Letreiro arredondado (logo). */
-  round: "Fredoka, Montserrat, sans-serif",
 };
 
 export const gradients = {
-  gold: `linear-gradient(180deg, ${colors.yellowLight} 0%, ${colors.yellow} 48%, ${colors.yellowDeep} 100%)`,
-  white: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 55%, #C9D4FF 100%)",
-  blueInk: `linear-gradient(180deg, #2A55FF 0%, ${colors.blue} 55%, ${colors.navy} 100%)`,
+  gold: `linear-gradient(180deg, ${colors.yellowLight} 0%, ${colors.yellow} 45%, ${colors.yellowDeep} 100%)`,
+  white: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 58%, #D3DDFF 100%)",
+  blueInk: `linear-gradient(180deg, #3A66FF 0%, ${colors.blue} 55%, ${colors.navy} 100%)`,
+  /** Pílula amarela brilhante das artes. */
+  pillGold: "linear-gradient(180deg, #FFF08A 0%, #FFD21F 45%, #FFC400 100%)",
+  /** Card azul das artes. */
+  pillBlue: "linear-gradient(180deg, #2F5BFF 0%, #1438C8 50%, #0B1F8C 100%)",
 };

@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { media, scenes } from "../config/campaign";
+import { Explosion, Glints, ScreenFlash } from "../components/FX";
 import { Pill } from "../components/Pill";
-import { Text3D } from "../components/Text3D";
-import { pop, slam } from "../lib/motion";
+import { pop } from "../lib/motion";
 import { f } from "../lib/time";
-import { colors, gradients } from "../theme";
+import { colors } from "../theme";
 
 /** 2,2–5,1 s · "Vem aí a mega inauguração da Casa Mix!" sobre o reveal do helicóptero. */
 export const InaugurationScene: React.FC = () => {
@@ -13,9 +13,9 @@ export const InaugurationScene: React.FC = () => {
   const s = scenes.inauguration;
   const r = (t: number) => f(t) - f(s.from);
   const k = pop(frame, r(s.kicker.at), 13, 200);
-  const l1 = slam(frame, r(s.line1.at), { from: 2 });
-  const l2 = slam(frame, r(s.line2.at));
-  const l3 = pop(frame, r(s.line3.at), 12, 220);
+  const lock = pop(frame, r(s.lockupAt), 9, 150);
+  const logo = pop(frame, r(s.logoAt), 10, 170);
+  const breathe = 1 + 0.015 * Math.sin(frame / 10);
 
   return (
     <AbsoluteFill style={{ background: colors.night }}>
@@ -29,25 +29,35 @@ export const InaugurationScene: React.FC = () => {
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       </AbsoluteFill>
-      <AbsoluteFill
-        style={{
-          background: "linear-gradient(180deg, rgba(5,12,58,0) 45%, rgba(5,12,58,0.55) 62%, rgba(5,12,58,0.92) 100%)",
-        }}
-      />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1120, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ transform: `scale(${k}) rotate(-3deg)`, marginBottom: 18 }}>
-          <Pill text={s.kicker.text} size={54} />
-        </div>
-        <div style={{ opacity: l1.opacity, transform: `scale(${l1.scale})` }}>
-          <Text3D text={s.line1.text} size={250} depth={24} letterSpacing={6} />
-        </div>
-        <div style={{ opacity: l2.opacity, transform: `scale(${l2.scale})`, marginTop: -6 }}>
-          <Text3D text={s.line2.text} size={128} face={gradients.gold} depth={18} />
-        </div>
-        <div style={{ transform: `translateY(${(1 - l3) * 60}px) scale(${l3})`, opacity: Math.min(1, l3 * 2), marginTop: 22 }}>
-          <Pill text={s.line3.text} size={56} bg={colors.navy} color={colors.white} border={colors.yellow} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(6,17,79,0) 42%, rgba(6,17,79,0.55) 60%, rgba(6,17,79,0.9) 100%)" }} />
+
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1035, display: "flex", justifyContent: "center" }}>
+        <div style={{ transform: `scale(${k}) rotate(-3deg)` }}>
+          <Pill text={s.kicker.text} size={50} />
         </div>
       </div>
+
+      <Explosion at={r(s.lockupAt)} x={540} y={1330} scale={1.1} seed="lockup" />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1110, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "relative", transform: `scale(${(0.2 + 0.8 * lock) * breathe}) rotate(${(1 - lock) * -8}deg)`, opacity: Math.min(1, lock * 3) }}>
+          <Img src={staticFile(media.lockup)} style={{ width: 960, filter: "drop-shadow(0 20px 26px rgba(0,0,0,0.5))" }} />
+          <Glints at={r(s.lockupAt) + 8} points={[{ x: 120, y: 120, size: 120 }, { x: 860, y: 300, size: 100, delay: 8 }]} />
+        </div>
+      </div>
+
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1580, display: "flex", justifyContent: "center" }}>
+        <Img
+          src={staticFile(media.logo)}
+          style={{
+            width: 420,
+            transform: `translateY(${(1 - logo) * 120}px) scale(${0.4 + 0.6 * logo})`,
+            opacity: Math.min(1, logo * 2),
+            filter: "drop-shadow(0 12px 18px rgba(0,0,0,0.5))",
+          }}
+        />
+      </div>
+      <ScreenFlash at={r(s.lockupAt)} peak={0.85} decay={10} />
+      <ScreenFlash at={r(s.logoAt)} peak={0.3} decay={6} />
     </AbsoluteFill>
   );
 };

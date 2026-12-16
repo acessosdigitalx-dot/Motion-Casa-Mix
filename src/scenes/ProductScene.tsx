@@ -1,115 +1,167 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
-import type { Product } from "../config/campaign";
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { media, type Product } from "../config/campaign";
+import { Explosion, Glints, ScreenFlash, ShineImage } from "../components/FX";
 import { HeavyDrop } from "../components/HeavyDrop";
 import { Pill } from "../components/Pill";
-import { PriceBlock } from "../components/PriceBlock";
-import { ProductVisual } from "../components/ProductVisual";
-import { Text3D } from "../components/Text3D";
+import { RisingSmoke } from "../components/Smoke";
+import { Studio } from "../components/Studio";
 import { pop, ramp } from "../lib/motion";
 import { f } from "../lib/time";
-import { colors } from "../theme";
+import { colors, fonts } from "../theme";
+
+/** Área do produto na tela. */
+const BOX = { top: 545, width: 940, height: 640 };
+/** Linha de base do card de preço (onde ele "pousa"). */
+const PRICE_BASE = 1598;
 
 /**
- * Uma cena de produto. Frames relativos ao início da cena.
- * Layout: nome (topo) · especificação · produto no pedestal · preço caindo.
+ * Cena de produto (frames relativos ao início da cena):
+ * explosão + flash na entrada, produto real da arte, selo, nome e
+ * o card de preço da arte ampliado caindo com impacto, flash e brilho.
  */
 export const ProductScene: React.FC<{ product: Product; index: number }> = ({ product, index }) => {
   const frame = useCurrentFrame();
   const L = f(product.to) - f(product.from);
   const land = f(product.priceAt) - f(product.from);
+  const light = product.theme === "light";
+  const ink = light ? colors.navy : colors.white;
 
-  const enter = pop(frame, 0, 15, 190);
-  const exit = ramp(frame, L - 9, L, 0, 1, Easing.in(Easing.cubic));
-  const dx = (1 - enter) * 280 - exit * 340;
-  const alpha = ramp(frame, 0, 6) * (1 - exit);
-
-  const prodIn = pop(frame, 3, 13, 140);
-  const float = Math.sin(frame / 32 + index) * 8;
-  const sway = Math.sin(frame / 47 + index) * 1.4;
-  const specIn = pop(frame, 12, 14, 200);
-
-  // brilho extra no instante do impacto do preço
-  const flash = interpolate(frame - land, [0, 3, 30], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const prodIn = pop(frame, 0, 9, 150);
+  const prodScale = interpolate(prodIn, [0, 1], [0.12, 1]) * (1 + frame * 0.00045);
+  const float = Math.sin(frame / 30 + index) * 6;
+  const nameIn = pop(frame, 5, 14, 180);
+  const specIn = pop(frame, 12, 13, 200);
+  const badgeIn = pop(frame, 15, 10, 180);
+  const unitsIn = pop(frame, land + 12, 12, 200);
+  const showUnits = L - land > 22;
+  const pulse = frame > land + 24 ? 1 + 0.022 * Math.sin((frame - land - 24) / 7) : 1;
+  const exitFade = ramp(frame, L - 4, L, 1, 0);
 
   return (
     <AbsoluteFill>
-      {/* halo atrás do produto */}
+      <Studio theme={product.theme} />
+      {!light && <RisingSmoke count={8} bottom={1350} rise={850} opacity={0.2} size={560} seed={`rs-${product.id}`} />}
+
+      {/* sombra no piso */}
       <div
         style={{
           position: "absolute",
-          left: 540 - 430,
-          top: 860 - 430,
-          width: 860,
-          height: 860,
+          left: 540 - 380,
+          top: BOX.top + BOX.height - 40,
+          width: 760,
+          height: 90,
           borderRadius: "50%",
-          background: "radial-gradient(closest-side, rgba(255,214,80,0.42), rgba(255,198,26,0.12) 55%, rgba(255,198,26,0) 100%)",
-          opacity: prodIn * (0.75 + 0.5 * flash) * (1 - exit),
-          transform: `scale(${0.8 + 0.2 * prodIn + 0.08 * flash})`,
+          background: `radial-gradient(closest-side, ${light ? "rgba(10,30,110,0.35)" : "rgba(0,0,0,0.6)"}, rgba(0,0,0,0))`,
+          transform: `scale(${prodIn})`,
         }}
       />
 
-      {/* pedestal */}
-      <div style={{ position: "absolute", left: 540 - 330, top: 1112, width: 660, height: 150, opacity: alpha, transform: `translateX(${dx * 0.4}px)` }}>
-        <div style={{ position: "absolute", left: 0, top: 40, width: 660, height: 80, borderRadius: "0 0 50% 50% / 0 0 100% 100%", background: `linear-gradient(180deg, ${colors.navy}, ${colors.ink})` }} />
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 660,
-            height: 92,
-            borderRadius: "50%",
-            background: `radial-gradient(60% 60% at 50% 40%, #2d55ff 0%, ${colors.blue} 60%, ${colors.navy} 100%)`,
-            boxShadow: `0 0 0 5px ${colors.yellow}, 0 0 40px rgba(255,198,26,0.55)`,
-          }}
-        />
-      </div>
+      <Explosion at={0} x={540} y={BOX.top + BOX.height * 0.5} seed={`ex-${product.id}`} />
 
       {/* produto */}
       <div
         style={{
           position: "absolute",
-          left: 540 - 360,
-          top: 470,
-          width: 720,
-          height: 720,
-          opacity: ramp(frame, 3, 10) * (1 - exit),
-          transform: `translate(${dx}px, ${(1 - prodIn) * 220 + float}px) scale(${0.78 + 0.22 * prodIn}) rotate(${sway}deg)`,
-          transformOrigin: "50% 100%",
+          left: 540 - BOX.width / 2,
+          top: BOX.top,
+          width: BOX.width,
+          height: BOX.height,
+          transform: `translateY(${float}px) scale(${prodScale})`,
+          transformOrigin: "50% 60%",
+          opacity: ramp(frame, 0, 3),
+          filter: `drop-shadow(0 26px 28px ${light ? "rgba(10,30,110,0.35)" : "rgba(0,0,0,0.55)"})`,
         }}
       >
-        <ProductVisual product={product} size={720} />
+        <Img src={staticFile(product.image)} style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "50% 100%" }} />
       </div>
 
-      {/* preço */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1250, opacity: 1 - exit, transform: `translateX(${-exit * 340}px)` }}>
-        <HeavyDrop land={land} seed={`p-${product.id}`} shadowWidth={640} smokeWidth={820}>
-          <PriceBlock price={product.price} cents={product.cents} scale={0.94} />
-        </HeavyDrop>
-      </div>
-      {/* nome */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 140,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          opacity: alpha,
-          transform: `translateX(${dx}px)`,
-        }}
-      >
-        <Text3D text={product.name} size={product.name.includes("\n") ? 140 : 168} depth={20} lineHeight={1.12} />
+      {/* selo da arte */}
+      {product.badge && (
+        <div
+          style={{
+            position: "absolute",
+            top: product.badge.top,
+            [product.badge.side]: 34,
+            width: product.badge.width,
+            transform: `scale(${badgeIn}) rotate(${(1 - badgeIn) * (product.badge.side === "left" ? -30 : 30)}deg)`,
+            filter: "drop-shadow(0 14px 18px rgba(3,10,46,0.35))",
+          }}
+        >
+          <Img src={staticFile(product.badge.src)} style={{ width: "100%" }} />
+        </div>
+      )}
+
+      {/* nome (padrão das artes: itálico com fios amarelos) */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 368, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 18,
+            opacity: nameIn,
+            transform: `translateX(${(1 - nameIn) * -260}px) skewX(${(1 - nameIn) * -20}deg)`,
+          }}
+        >
+          <div style={{ width: 46 * nameIn, height: 6, borderRadius: 3, background: colors.yellow }} />
+          <div
+            style={{
+              fontFamily: fonts.body,
+              fontWeight: 800,
+              fontStyle: "italic",
+              fontSize: 62,
+              letterSpacing: -1,
+              color: ink,
+              whiteSpace: "nowrap",
+              textShadow: light ? "0 3px 0 rgba(255,255,255,0.9)" : "0 4px 0 rgba(3,10,46,0.7), 0 10px 24px rgba(0,0,0,0.4)",
+            }}
+          >
+            {product.name}
+          </div>
+          <div style={{ width: 46 * nameIn, height: 6, borderRadius: 3, background: colors.yellow }} />
+        </div>
         {product.spec && (
-          <div style={{ marginTop: 26, transform: `scale(${specIn})` }}>
-            <Pill text={product.spec} size={50} />
+          <div style={{ marginTop: 14, transform: `scale(${specIn})` }}>
+            <Pill text={product.spec} size={36} />
           </div>
         )}
       </div>
 
+      {/* card de preço da arte, ampliado */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 1920 - PRICE_BASE, opacity: exitFade }}>
+        <HeavyDrop land={land} seed={`p-${product.id}`} shadowWidth={product.priceCardWidth * 0.85} smokeWidth={900} darkSmoke={light} tilt={-5}>
+          <div style={{ position: "relative", transform: `scale(${pulse})`, filter: "drop-shadow(0 22px 26px rgba(3,10,46,0.45))" }}>
+            <ShineImage src={product.priceCard} width={product.priceCardWidth} at={land + 6} every={70} duration={22} />
+            <Glints
+              at={land + 4}
+              every={60}
+              points={[
+                { x: product.priceCardWidth * 0.1, y: product.priceCardWidth * 0.12, size: 110 },
+                { x: product.priceCardWidth * 0.92, y: product.priceCardWidth * 0.44, size: 90, delay: 9 },
+              ]}
+            />
+          </div>
+        </HeavyDrop>
+      </div>
+      <Explosion at={land} x={540} y={PRICE_BASE - 200} scale={0.7} rays={14} sparks={26} seed={`exp-${product.id}`} />
+
+      {/* SÃO SOMENTE 100 UNIDADES */}
+      {showUnits && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1622, display: "flex", justifyContent: "center" }}>
+          <Img
+            src={staticFile(media.unidades)}
+            style={{
+              width: 440,
+              opacity: Math.min(1, unitsIn * 2),
+              transform: `translateY(${(1 - unitsIn) * 60}px) scale(${0.6 + 0.4 * unitsIn})`,
+              filter: "drop-shadow(0 10px 14px rgba(3,10,46,0.35))",
+            }}
+          />
+        </div>
+      )}
+
+      <ScreenFlash at={0} peak={0.9} decay={10} />
+      <ScreenFlash at={land} peak={0.35} decay={7} />
     </AbsoluteFill>
   );
 };

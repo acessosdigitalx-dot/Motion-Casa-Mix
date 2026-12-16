@@ -17,12 +17,14 @@ type Props = {
   font?: string;
   letterSpacing?: number;
   lineHeight?: number;
+  weight?: number;
+  italic?: boolean;
   shadow?: boolean;
   style?: React.CSSProperties;
 };
 
 const PAD_TOP = 0.22;
-const PAD_X = 0.08;
+const PAD_X = 0.12;
 const PAD_BOTTOM = 0.08;
 
 const hexToRgb = (hex: string) => {
@@ -46,12 +48,14 @@ export const Text3D: React.FC<Props> = ({
   face = gradients.white,
   side = [colors.blue, colors.ink],
   depth = 18,
-  dir = [0.35, 1],
+  dir = [0.2, 1],
   outline = 0,
   outlineColor = colors.navy,
   font = fonts.display,
-  letterSpacing = 0,
-  lineHeight = 0.95,
+  letterSpacing = -1,
+  lineHeight = 1,
+  weight = 900,
+  italic = true,
   shadow = true,
   style,
 }) => {
@@ -65,6 +69,8 @@ export const Text3D: React.FC<Props> = ({
   }
   const base: React.CSSProperties = {
     fontFamily: font,
+    fontWeight: weight,
+    fontStyle: italic ? "italic" : "normal",
     fontSize: size,
     lineHeight,
     letterSpacing,
