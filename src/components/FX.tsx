@@ -16,10 +16,12 @@ export const Explosion: React.FC<{
   seed?: string;
   rays?: number;
   sparks?: number;
-}> = ({ at, x, y, scale = 1, seed = "ex", rays = 18, sparks = 30 }) => {
+  /** Bola de fogo + fumaça (transição de produto). "light" = versão para fundo claro. */
+  fire?: boolean | "light";
+}> = ({ at, x, y, scale = 1, seed = "ex", rays = 18, sparks = 30, fire = false }) => {
   const frame = useCurrentFrame();
   const d = frame - at;
-  if (d < 0 || d > 46) return null;
+  if (d < 0 || d > (fire ? 70 : 46)) return null;
 
   const core = interpolate(d, [0, 9], [0.25, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const coreO = interpolate(d, [0, 2, 14], [0.95, 1, 0], clamp);
@@ -28,6 +30,7 @@ export const Explosion: React.FC<{
 
   return (
     <div style={{ position: "absolute", left: x, top: y, width: 0, height: 0, pointerEvents: "none" }}>
+      {fire && <Fireball d={d} scale={scale} seed={seed} light={fire === "light"} />}
       {/* clarão */}
       <div
         style={{
@@ -116,6 +119,64 @@ export const Explosion: React.FC<{
         );
       })}
     </div>
+  );
+};
+
+/**
+ * Bola de fogo: baforadas de fumaça que saem do centro, começam incandescentes
+ * (âmbar/branco) e esfriam para fumaça azulada. `d` = frames desde a explosão.
+ */
+const Fireball: React.FC<{ d: number; scale: number; seed: string; light: boolean }> = ({ d, scale, seed, light }) => {
+  const puffs = 14;
+  const heat = interpolate(d, [0, 6, 26], [1, 1, 0], clamp);
+  const coreO = interpolate(d, [0, 3, 18], [0, 1, 0], clamp);
+  const coreS = interpolate(d, [0, 14], [0.3, 1.1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  return (
+    <>
+      {new Array(puffs).fill(0).map((_, i) => {
+        const r1 = random(`${seed}-fb-a-${i}`);
+        const r2 = random(`${seed}-fb-b-${i}`);
+        const r3 = random(`${seed}-fb-c-${i}`);
+        const ang = (i / puffs) * Math.PI * 2 + r1 * 0.5;
+        const dist = (220 + r2 * 260) * scale * (1 - Math.exp(-d / 9));
+        const size = (260 + r3 * 220) * scale * interpolate(d, [0, 40], [0.45, 1.25], clamp);
+        const o = interpolate(d, [0, 3, 30 + r3 * 20, 66], [0, 0.95, 0.5, 0], clamp);
+        const px = Math.cos(ang) * dist;
+        const py = Math.sin(ang) * dist * 0.8 - d * 1.4 * scale;
+        const b = light ? 0.72 + heat * 0.3 : 0.75 + heat * 1.1;
+        const satur = light ? 1 + heat * 7 : 1 + heat * 5;
+        return (
+          <Img
+            key={i}
+            src={staticFile(`fx/smoke_${(i % 4) + 1}.png`)}
+            style={{
+              position: "absolute",
+              left: px - size / 2,
+              top: py - size / 2,
+              width: size,
+              height: size,
+              opacity: o,
+              transform: `rotate(${r1 * 360 + d * (r2 - 0.5) * 2}deg)`,
+              filter: `sepia(${light ? 0.35 + heat * 0.65 : heat}) saturate(${satur}) hue-rotate(${(light ? -22 : -12) * heat}deg) brightness(${b})`,
+            }}
+          />
+        );
+      })}
+      <div
+        style={{
+          position: "absolute",
+          left: -380 * scale,
+          top: -380 * scale,
+          width: 760 * scale,
+          height: 760 * scale,
+          borderRadius: "50%",
+          background: "radial-gradient(closest-side, #FFFFFF 0%, #FFF2B0 25%, rgba(255,160,20,0.85) 50%, rgba(230,80,0,0.35) 70%, rgba(230,80,0,0) 100%)",
+          transform: `scale(${coreS})`,
+          opacity: coreO,
+          mixBlendMode: light ? "normal" : "screen",
+        }}
+      />
+    </>
   );
 };
 

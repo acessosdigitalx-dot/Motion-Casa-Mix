@@ -4,6 +4,7 @@
 - tacas_preco: recorta o card com máscara geométrica (o fundo azul confunde o recorte automático)
 - tacas_produto: devolve o pé da taça da direita (coberto pelo card na arte) e tira o resto da etiqueta
 - ventilador_preco: recorta o card pela cor do fundo claro (o recorte automático perdeu a ponta direita)
+- ventilador_produto: recupera a grade de arame (perdida no recorte automático) por diferença com o fundo branco
 Rode na escala original (antes de upscale_cutouts.py)."""
 import os
 import numpy as np
@@ -182,9 +183,59 @@ def ventilador_preco():
     save("ventilador_preco", out)
 
 
+def ventilador_produto():
+    """Partes sólidas (hélices, haste, base) vêm do BiRefNet; a grade fina vem de um
+    'difference matte': quanto mais escuro que o fundo branco estimado, mais opaco."""
+    from rembg import new_session, remove
+
+    x0, y0, x1, y1 = 360, 300, 710, 948
+    img = Image.open(os.path.join(A, "ventilador.jpg")).convert("RGB").crop((x0, y0, x1, y1))
+    solid = np.array(remove(img, session=new_session("birefnet-general"), post_process_mask=True))[..., 3]
+    art = np.array(img).astype(np.float32)
+    h, w = solid.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    lum = art.mean(2)
+    sat = art.max(2) - art.min(2)
+
+    # fundo: pixels claros e sem cor, interpolados de forma suave (convolução normalizada)
+    bgm = ((lum > 215) & (sat < 30)).astype(np.float32)
+    sig = 18
+    wsum = cv2.GaussianBlur(bgm, (0, 0), sig) + 1e-4
+    bg = np.dstack([cv2.GaussianBlur(art[..., c] * bgm, (0, 0), sig) / wsum for c in range(3)])
+    bg_l = bg.mean(2)
+
+    # região da cabeça (aro) — elipse medida na arte
+    cx, cy, rx, ry = 542 - x0, 481 - y0, 178, 172
+    head = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1.0
+    near = cv2.dilate((solid > 20).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+    region = (head | near) & (sat < 60)  # nada de amarelo/azul dos elementos da arte
+
+    dark = 18.0
+    a_diff = np.clip((bg_l - lum) / np.maximum(bg_l - dark, 1) * 1.15, 0, 1)
+    a_diff[a_diff < 0.06] = 0
+    a_diff *= region
+    a_solid = solid.astype(np.float32) / 255
+    # dentro do aro o BiRefNet "cola" fundo branco entre os fios: lá só vale o que é escuro
+    # (hélices) e o miolo com a logo
+    hub = ((xx - cx) ** 2 + (yy - cy) ** 2) <= 47 ** 2
+    blades = (solid > 160) & (lum < 115)
+    blades = cv2.morphologyEx(blades.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
+    inner = np.where(hub | blades, a_solid, 0)
+    a_solid = np.where(head, inner, a_solid)
+    alpha = np.maximum(a_diff, a_solid)
+
+    # cor: nas partes sólidas usa a original; na grade, tira o fundo branco (un-premultiply)
+    un = (art - (1 - alpha[..., None]) * bg) / np.maximum(alpha[..., None], 1e-3)
+    un = np.clip(un, 0, 255)
+    k = np.clip(a_solid * 1.5, 0, 1)[..., None]
+    rgb = art * k + un * (1 - k)
+    out = np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8)
+    save("ventilador_produto", out)
+
+
 if __name__ == "__main__":
     import sys
-    todo = sys.argv[1:] or ["chaleira", "jarra", "tacas_preco", "tacas_produto", "ventilador_preco"]
+    todo = sys.argv[1:] or ["chaleira", "jarra", "tacas_preco", "tacas_produto", "ventilador_preco", "ventilador_produto"]
     for name in todo:
         globals()[name]()
     print("ok")

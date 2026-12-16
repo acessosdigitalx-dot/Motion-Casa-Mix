@@ -5,9 +5,10 @@
   "description": "Motion promocional vertical da Casa Mix (Remotion)",
   "scripts": {
     "dev": "remotion studio",
-    "render": "remotion render CasaMixPromo out/casa-mix-promo.mp4",
+    "render": "remotion render CasaMixPromo out/render_base.mp4 && npm run sfx",
     "still": "remotion still CasaMixPromo out/still.png",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sfx": "python3 scripts/sfx_mix.py && bash scripts/mux_sfx.sh"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

@@ -1,4 +1,5 @@
 node_modules/
 out/*
 !out/casa-mix-promo.mp4
+!out/SFX_casamix.wav
 .DS_Store

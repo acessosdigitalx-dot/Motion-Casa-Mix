@@ -57,7 +57,7 @@ export const ProductScene: React.FC<{ product: Product; index: number }> = ({ pr
         }}
       />
 
-      <Explosion at={0} x={540} y={BOX.top + BOX.height * 0.5} seed={`ex-${product.id}`} />
+      <Explosion at={0} x={540} y={BOX.top + BOX.height * 0.5} scale={1.15} sparks={40} fire={light ? "light" : true} seed={`ex-${product.id}`} />
 
       {/* produto */}
       <div

@@ -1,15 +1,25 @@
 # Casa Mix · Motion de inauguração (Remotion)
 
 Vídeo vertical 1080×1920, 60 fps, 36,6 s, sincronizado com a narração `public/media/ElevenLabs_Motion_Casa_Mix.mp3`.
-Sem efeitos sonoros nem trilhas extras: o único áudio é a narração original.
+Áudio: narração original + trilha de SFX reais (impacto + moedas nos preços, explosão em cada entrada de produto).
 
 ## Rodar
 
 ```bash
 npm install
 npm run dev      # Remotion Studio (preview e timeline)
-npm run render   # gera out/casa-mix-promo.mp4
+npm run render   # renderiza out/render_base.mp4 (só narração) e junta os SFX em out/casa-mix-promo.mp4
+npm run sfx      # só remonta a trilha de SFX e junta de novo (sem re-renderizar a imagem)
 ```
+
+## SFX
+
+- Sons reais do **Mixkit** (licença Mixkit Free Sound Effects: uso comercial, sem atribuição), em `assets/sfx/`:
+  1490 *Fast whoosh transition*, 2186 *Blast hit with echo*, 772 *Quick zoom impact*, 2182 *Wood hard hit*, 1993 *Clinking coins*.
+- Tempos e volumes: `scripts/sfx_eventos.json` (um evento por som; `t` em segundos, `gain` em dB).
+  Se mudar `priceAt` ou o início de um produto em `campaign.ts`, ajuste o mesmo tempo aqui.
+- `scripts/sfx_mix.py` gera `public/media/sfx_casamix.wav` (-18 LUFS); `scripts/mux_sfx.sh` mistura com a narração
+  (com limitador) e copia a imagem sem re-renderizar.
 
 ## Onde editar
 

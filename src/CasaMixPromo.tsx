@@ -21,6 +21,7 @@ loadFonts();
 const impacts = [
   { frame: f(scenes.hook.bigNumberAt), strength: 20 },
   ...products.map((p) => ({ frame: f(p.priceAt), strength: 15 })),
+  ...products.map((p) => ({ frame: f(p.from), strength: 11 })), // explosão de entrada
   { frame: f(scenes.date.hour.at), strength: 15 },
   { frame: f(scenes.rules.stamp.at), strength: 13 },
   ...scenes.finale.prices.map((p) => ({ frame: f(p.at), strength: 9 })),

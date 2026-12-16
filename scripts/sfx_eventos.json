@@ -1,0 +1,43 @@
+{
+  "_doc": "SFX reais do Mixkit (licença Mixkit Free SFX: uso comercial, sem atribuição). t em segundos. align: on = início do som no t; pk = pico no t. gain em dB.",
+  "duration": 36.6,
+  "dir": "assets/sfx",
+  "events": [
+    {"_": "explosão: entrada da panela", "t": 5.10, "id": 1490, "align": "pk", "gain": -12, "max_len": 1.0},
+    {"t": 5.10, "id": 2186, "gain": -6, "max_len": 1.6, "fade_out": 0.4},
+    {"_": "preço panela", "t": 6.85, "id": 772, "align": "pk", "gain": -9, "max_len": 0.9},
+    {"t": 6.85, "id": 2182, "gain": -3},
+    {"t": 6.90, "id": 1993, "gain": -10},
+
+    {"_": "explosão: entrada da jarra", "t": 7.70, "id": 1490, "align": "pk", "gain": -12, "max_len": 1.0},
+    {"t": 7.70, "id": 2186, "gain": -6, "max_len": 1.6, "fade_out": 0.4},
+    {"_": "preço jarra", "t": 9.50, "id": 772, "align": "pk", "gain": -9, "max_len": 0.9},
+    {"t": 9.50, "id": 2182, "gain": -3},
+    {"t": 9.55, "id": 1993, "gain": -10},
+
+    {"_": "explosão: entrada da chaleira", "t": 10.90, "id": 1490, "align": "pk", "gain": -12, "max_len": 1.0},
+    {"t": 10.90, "id": 2186, "gain": -6, "max_len": 1.6, "fade_out": 0.4},
+    {"_": "preço chaleira", "t": 12.20, "id": 772, "align": "pk", "gain": -9, "max_len": 0.9},
+    {"t": 12.20, "id": 2182, "gain": -3},
+    {"t": 12.25, "id": 1993, "gain": -10},
+
+    {"_": "explosão: entrada das taças", "t": 13.10, "id": 1490, "align": "pk", "gain": -12, "max_len": 1.0},
+    {"t": 13.10, "id": 2186, "gain": -6, "max_len": 1.6, "fade_out": 0.4},
+    {"_": "preço taças", "t": 15.70, "id": 772, "align": "pk", "gain": -9, "max_len": 0.9},
+    {"t": 15.70, "id": 2182, "gain": -3},
+    {"t": 15.75, "id": 1993, "gain": -10},
+
+    {"_": "explosão: entrada do ventilador", "t": 16.80, "id": 1490, "align": "pk", "gain": -12, "max_len": 1.0},
+    {"t": 16.80, "id": 2186, "gain": -6, "max_len": 1.6, "fade_out": 0.4},
+    {"_": "preço ventilador", "t": 18.25, "id": 772, "align": "pk", "gain": -9, "max_len": 0.9},
+    {"t": 18.25, "id": 2182, "gain": -3},
+    {"t": 18.30, "id": 1993, "gain": -10},
+
+    {"_": "final: cards de preço", "t": 31.98, "id": 2182, "gain": -5},
+    {"t": 32.03, "id": 1993, "gain": -12},
+    {"t": 32.71, "id": 2182, "gain": -5},
+    {"t": 32.76, "id": 1993, "gain": -12},
+    {"t": 33.43, "id": 2182, "gain": -5},
+    {"t": 33.48, "id": 1993, "gain": -12}
+  ]
+}
