@@ -1,0 +1,4 @@
+node_modules/
+out/*
+!out/casa-mix-promo.mp4
+.DS_Store
