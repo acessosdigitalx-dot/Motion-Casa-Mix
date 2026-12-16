@@ -1,6 +1,8 @@
 # Casa Mix · Motion de inauguração (Remotion)
 
-Vídeo vertical 1080×1920, 60 fps, 36,6 s, sincronizado com a narração `public/media/ElevenLabs_Motion_Casa_Mix.mp3`.
+Vídeo vertical 1080×1920, 60 fps, 32,95 s, sincronizado com a narração `public/media/narracao_sem_tacas.wav`
+(a original `ElevenLabs_Motion_Casa_Mix.mp3` sem o trecho do kit de taças, 13,19–16,80 s; o corte tem 10 batidas exatas da trilha, 3,636 s,
+para a música de fundo continuar no compasso).
 Áudio: narração original + trilha de SFX reais (impacto + moedas nos preços, explosão em cada entrada de produto).
 
 ## Rodar
@@ -59,12 +61,12 @@ Para uma arte nova, ajuste as caixas de corte em `scripts/extract_cutouts.py`.
 |---|---|---|
 | 0,0–2,2 | "Não compre nada antes do dia 18!" | Gancho: "18" cai com explosão e flash |
 | 2,2–5,1 | "Vem aí a mega inauguração da Casa Mix!" | Vídeo do helicóptero + selo "MEGA INAUGURAÇÃO" explodindo + logo |
-| 5,1–19,4 | Panela, jarra, chaleira, taças e ventilador | Cada produto entra com explosão; o card de preço da arte cai na palavra do valor |
-| 19,4–20,65 | "E muito mais!" | Todos os produtos explodindo juntos |
-| 20,65–22,65 | "É nesta sexta-feira, às 9 da manhã" | Data 18/12 + bloco "9H" |
-| 22,65–25,5 | "Avenida Goiás, entre as ruas 3 e 4, no Centrão de Gurupi" | Vídeo oficial de localização |
-| 25,5–29,3 | "Um produto por CPF. Chegue cedo…" | Regras e urgência |
-| 29,3–36,6 | Jingle "Se tá barato, tá na Casa Mix!" | Vista aérea de Gurupi + logo original + preços + serviço |
+| 5,1–15,76 | Panela, jarra, chaleira e ventilador | Cada produto entra com explosão; o card de preço da arte cai na palavra do valor |
+| 15,76–17,01 | "E muito mais!" | Gôndola com os produtos + ventilador ao lado |
+| 17,01–19,01 | "É nesta sexta-feira, às 9 da manhã" | Data 18/12 + bloco "9H" |
+| 19,01–21,86 | "Avenida Goiás, entre as ruas 3 e 4, no Centrão de Gurupi" | Vídeo oficial de localização |
+| 21,86–25,66 | "Um produto por CPF. Chegue cedo…" | Regras e urgência |
+| 25,66–32,95 | Jingle "Se tá barato, tá na Casa Mix!" | Vista aérea de Gurupi + logo original + preços + serviço |
 
 ## Estrutura
 

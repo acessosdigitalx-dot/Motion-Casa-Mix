@@ -94,7 +94,7 @@ export const LightStudio: React.FC = () => {
   );
 };
 
-/** Estúdio azul das artes (chaleira, taças). */
+/** Estúdio azul das artes (chaleira). */
 export const BlueStudio: React.FC<{ floorY?: number }> = ({ floorY = 1180 }) => <Background floorY={floorY} />;
 
 export const Studio: React.FC<{ theme: "light" | "blue"; floorY?: number }> = ({ theme, floorY }) =>

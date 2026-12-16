@@ -224,10 +224,9 @@ type Slot = { id: string; x: number; bottom: number; h: number; at: number; shad
 const b = (i: number) => G.boards[i] - LIP / 2;
 /** Posições dos produtos (x = centro, bottom = onde pousa, h = altura). */
 const SLOTS: Slot[] = [
-  { id: "chaleira", x: G.left + 140, bottom: b(0), h: 232, at: 3, shadow: 200 },
-  { id: "jarra", x: G.left + 340, bottom: b(0), h: 285, at: 6, shadow: 140 },
-  { id: "panela", x: G.left + G.width / 2, bottom: b(1), h: 262, at: 9, shadow: 300 },
-  { id: "tacas", x: G.left + G.width / 2, bottom: b(2), h: 238, at: 12, shadow: 420 },
+  { id: "chaleira", x: G.left + 235, bottom: b(0), h: 250, at: 3, shadow: 220 },
+  { id: "panela", x: G.left + G.width / 2, bottom: b(1), h: 262, at: 6, shadow: 300 },
+  { id: "jarra", x: G.left + G.width / 2, bottom: b(2), h: 305, at: 9, shadow: 170 },
 ];
 /** Ventilador de pé no chão, com a altura da gôndola (do topo da placa até o piso). */
 const FLOOR = G.boards[G.boards.length - 1] + FRONT + 26;

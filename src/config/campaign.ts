@@ -3,7 +3,7 @@
  *  CASA MIX · CONFIGURAÇÃO DA CAMPANHA
  *  Tudo que é editável fica aqui: textos, preços, imagens e tempos.
  *  Os tempos estão em SEGUNDOS e foram medidos sobre a narração
- *  (public/media/ElevenLabs_Motion_Casa_Mix.mp3).
+ *  (public/media/narracao_sem_tacas.wav).
  * ============================================================
  */
 
@@ -11,10 +11,11 @@ export const FPS = 60;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 /** Duração real do áudio principal. */
-export const DURATION_S = 36.6;
+export const DURATION_S = 32.95;
 
 export const media = {
-  narration: "media/ElevenLabs_Motion_Casa_Mix.mp3",
+  /** Narração sem o trecho das taças (13,19–16,80 s do original). Original: media/ElevenLabs_Motion_Casa_Mix.mp3 */
+  narration: "media/narracao_sem_tacas.wav",
   heliVideo: "media/CASAMIX helicoptero reveal letreiro v1.mp4",
   locationVideo: "media/CASAMIX localizacao motion v1.mp4",
   /** Logo original (recortado do vídeo oficial de localização). */
@@ -124,28 +125,13 @@ export const products: Product[] = [
     badge: null,
   },
   {
-    id: "tacas",
-    name: "Kit com 6 Taças",
-    spec: "340 ml",
-    price: 25,
-    from: 13.1,
-    to: 16.8,
-    priceAt: 15.7,
-    theme: "blue",
-    art: "artes/tacas.jpg",
-    image: "recortes/tacas_produto.png",
-    priceCard: "recortes/tacas_preco.png",
-    priceCardWidth: 760,
-    badge: null,
-  },
-  {
     id: "ventilador",
     name: "Ventilador de Pedestal",
     spec: "",
     price: 25,
-    from: 16.8,
-    to: 19.4,
-    priceAt: 18.25,
+    from: 13.1,
+    to: 15.764,
+    priceAt: 14.614,
     theme: "light",
     art: "artes/ventilador.jpg",
     image: "recortes/ventilador_produto.png",
@@ -187,57 +173,57 @@ export const scenes = {
     clipStart: 0.8,
     playbackRate: 1.45,
   },
-  products: { from: 5.1, to: 19.4 },
+  products: { from: 5.1, to: 15.764 },
   muitoMais: {
-    from: 19.4,
-    to: 20.65,
+    from: 15.764,
+    to: 17.014,
     text: "E MUITO MAIS!",
-    at: 19.48,
+    at: 15.844,
   },
   date: {
-    from: 20.65,
-    to: 22.65,
+    from: 17.014,
+    to: 19.014,
     // "É nesta sexta-feira, às 9 da manhã"
-    kicker: { text: "É NESTA", at: 20.68 },
-    weekday: { text: "SEXTA-FEIRA", at: 20.8 },
-    day: { text: "18/12", at: 21.15 },
-    hour: { text: "9H", at: 21.98 },
-    hourSuffix: { text: "DA MANHÃ", at: 22.25 },
+    kicker: { text: "É NESTA", at: 17.044 },
+    weekday: { text: "SEXTA-FEIRA", at: 17.164 },
+    day: { text: "18/12", at: 17.514 },
+    hour: { text: "9H", at: 18.344 },
+    hourSuffix: { text: "DA MANHÃ", at: 18.614 },
   },
   address: {
-    from: 22.65,
-    to: 25.5,
+    from: 19.014,
+    to: 21.864,
     // "Avenida Goiás, entre as ruas 3 e 4, no Centrão de Gurupi"
     clipStart: 2.15,
-    tag: { text: "NO CENTRÃO DE GURUPI", at: 24.55 },
+    tag: { text: "NO CENTRÃO DE GURUPI", at: 20.914 },
   },
   rules: {
-    from: 25.5,
-    to: 29.3,
+    from: 21.864,
+    to: 25.664,
     // "Um produto por CPF. Chegue cedo, você não pode perder!"
-    line1: { text: "UM PRODUTO", at: 25.58 },
-    stamp: { text: "POR CPF", at: 26.35 },
-    line2: { text: "CHEGUE CEDO!", at: 27.22 },
-    line3: { text: "VOCÊ NÃO PODE PERDER!", at: 28.1 },
+    line1: { text: "UM PRODUTO", at: 21.944 },
+    stamp: { text: "POR CPF", at: 22.714 },
+    line2: { text: "CHEGUE CEDO!", at: 23.584 },
+    line3: { text: "VOCÊ NÃO PODE PERDER!", at: 24.464 },
   },
   finale: {
-    from: 29.3,
+    from: 25.664,
     to: DURATION_S,
     // Jingle: "Se tá barato, tá na Casa Mix!" (2x)
-    logoAt: 29.32,
-    lyric1: { text: "SE TÁ BARATO,", at: 29.92 },
-    lyric2: { text: "TÁ NA CASA MIX!", at: 30.88 },
-    label: { text: "PREÇO ÚNICO", at: 31.6 },
+    logoAt: 25.684,
+    lyric1: { text: "SE TÁ BARATO,", at: 26.284 },
+    lyric2: { text: "TÁ NA CASA MIX!", at: 27.244 },
+    label: { text: "PREÇO ÚNICO", at: 27.964 },
     /** Os três blocos caem nas batidas fortes do jingle. */
     prices: [
-      { card: "recortes/jarra_preco.png", at: 31.98 },
-      { card: "recortes/panela_preco.png", at: 32.71 },
-      { card: "recortes/ventilador_preco.png", at: 33.43 },
+      { card: "recortes/jarra_preco.png", at: 28.344 },
+      { card: "recortes/panela_preco.png", at: 29.074 },
+      { card: "recortes/ventilador_preco.png", at: 29.794 },
     ],
-    infoAt: 34.2,
+    infoAt: 30.564,
     date: "SEXTA · 18/12 · A PARTIR DAS 09H",
   },
 };
 
 /** Flashes de transição nas mudanças de bloco (s). Cada produto já entra com explosão própria. */
-export const flashCuts = [2.2, 19.4, 22.65, 25.5, 29.3];
+export const flashCuts = [2.2, 15.764, 19.014, 21.864, 25.664];
