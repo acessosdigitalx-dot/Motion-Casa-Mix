@@ -1,215 +1,394 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { products, scenes, type Product } from "../config/campaign";
+import { media, products, scenes, type Product } from "../config/campaign";
 import { Background } from "../components/Background";
 import { Explosion, ScreenFlash, SideRays } from "../components/FX";
-import { RisingSmoke } from "../components/Smoke";
 import { Text3D } from "../components/Text3D";
 import { pop, slam } from "../lib/motion";
 import { f } from "../lib/time";
 import { colors, gradients } from "../theme";
 
-/** Gôndola: duas prateleiras azuis com faixa de LED amarela (como os contêineres das artes). */
-const SHELF = { left: 46, width: 690, top: 850, tiers: [1215, 1635] };
+/**
+ * Gôndola de loja: fundo perfurado, colunas metálicas, prateleiras brancas com
+ * trilho de preço amarelo e LED. Ajuste posição/tamanho aqui.
+ */
+const G = {
+  left: 22,
+  width: 600,
+  header: 572, // topo da placa com a logo
+  boards: [1000, 1372, 1744], // topo (superfície) de cada prateleira
+};
+const POST = 34; // largura das colunas
+const LIP = 18; // profundidade visível da superfície
+const FRONT = 46; // altura da frente (trilho de preço)
+
+const SHELF_SURFACE = "linear-gradient(180deg, #CFD8EC 0%, #F4F7FD 70%, #FFFFFF 100%)";
+const METAL = `linear-gradient(90deg, #0A1E86 0%, #2A57F2 28%, #9DB6FF 42%, #2F5CF5 56%, #10299E 100%)`;
 
 const Board: React.FC<{ y: number }> = ({ y }) => (
-  <div style={{ position: "absolute", left: -14, width: SHELF.width + 28, top: y - 18 }}>
-    {/* face superior (perspectiva) */}
+  <>
+    {/* luz do LED caindo no fundo abaixo da prateleira */}
     <div
       style={{
-        height: 18,
-        background: "linear-gradient(180deg, #5C82FF 0%, #2A55F0 100%)",
-        clipPath: "polygon(2% 0, 98% 0, 100% 100%, 0 100%)",
+        position: "absolute",
+        left: POST,
+        right: POST,
+        top: y + FRONT - 4,
+        height: 170,
+        background: "linear-gradient(180deg, rgba(255,246,200,0.55) 0%, rgba(255,230,140,0.18) 35%, rgba(255,230,140,0) 100%)",
       }}
     />
-    {/* frente */}
+    {/* superfície (perspectiva) */}
     <div
       style={{
-        position: "relative",
-        height: 40,
-        borderRadius: "0 0 8px 8px",
-        background: `linear-gradient(180deg, ${colors.royal} 0%, ${colors.blue} 55%, ${colors.navy} 100%)`,
-        boxShadow: "0 18px 26px rgba(0,0,0,0.45)",
+        position: "absolute",
+        left: POST - 6,
+        right: POST - 6,
+        top: y - LIP,
+        height: LIP,
+        background: SHELF_SURFACE,
+        clipPath: "polygon(3% 0, 97% 0, 100% 100%, 0 100%)",
+      }}
+    />
+    {/* frente da prateleira com trilho de preço */}
+    <div
+      style={{
+        position: "absolute",
+        left: POST - 10,
+        right: POST - 10,
+        top: y,
+        height: FRONT,
+        borderRadius: 6,
+        background: "linear-gradient(180deg, #FFFFFF 0%, #DDE4F3 45%, #AEBBD8 100%)",
+        boxShadow: "0 14px 22px rgba(0,0,0,0.45)",
+        overflow: "hidden",
       }}
     >
       <div
         style={{
           position: "absolute",
-          left: 26,
-          right: 26,
-          bottom: 9,
-          height: 6,
-          borderRadius: 3,
-          background: "#FFF3A0",
-          boxShadow: `0 0 10px ${colors.yellow}, 0 0 24px rgba(255,210,31,0.8)`,
+          left: 0,
+          right: 0,
+          top: 7,
+          height: 26,
+          background: `linear-gradient(180deg, ${colors.yellowLight} 0%, ${colors.yellow} 45%, ${colors.yellowDeep} 100%)`,
+          boxShadow: "inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(150,90,0,0.4)",
         }}
       />
+      {/* etiquetas de preço */}
+      {[0.12, 0.42, 0.72].map((p) => (
+        <div
+          key={p}
+          style={{
+            position: "absolute",
+            left: `${p * 100}%`,
+            top: 10,
+            width: 74,
+            height: 20,
+            borderRadius: 3,
+            background: "#FFFFFF",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+            borderLeft: `10px solid ${colors.blue}`,
+          }}
+        />
+      ))}
+      {/* reflexo do acrílico */}
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 40%)" }} />
     </div>
-  </div>
-);
-
-const Gondola: React.FC = () => (
-  <div style={{ position: "absolute", left: SHELF.left, top: SHELF.top, width: SHELF.width, height: SHELF.tiers[1] + 40 - SHELF.top }}>
-    {/* fundo da gôndola */}
+    {/* LED sob a prateleira */}
     <div
       style={{
         position: "absolute",
-        left: 10,
-        right: 10,
-        top: 0,
-        bottom: 40,
-        borderRadius: "18px 18px 0 0",
-        background: "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.05) 100%)",
-        border: "2px solid rgba(255,255,255,0.14)",
-        boxShadow: "inset 0 0 60px rgba(3,10,46,0.35)",
+        left: POST + 8,
+        right: POST + 8,
+        top: y + FRONT - 3,
+        height: 5,
+        borderRadius: 3,
+        background: "#FFFBE6",
+        boxShadow: `0 0 8px #FFF3A0, 0 0 22px ${colors.yellow}`,
       }}
     />
-    {/* colunas */}
-    {[0, SHELF.width - 24].map((x) => (
+  </>
+);
+
+const Gondola: React.FC = () => {
+  const bottom = G.boards[G.boards.length - 1] + FRONT + 26;
+  const height = bottom - G.header;
+  const at = (y: number) => y - G.header;
+  return (
+    <div style={{ position: "absolute", left: G.left, top: G.header, width: G.width, height }}>
+      {/* halo de destaque atrás da gôndola */}
       <div
-        key={x}
         style={{
           position: "absolute",
-          left: x,
-          top: -10,
-          width: 24,
-          bottom: 0,
-          borderRadius: 8,
-          background: `linear-gradient(90deg, ${colors.navy}, ${colors.royal} 50%, ${colors.navy})`,
-          boxShadow: "0 10px 20px rgba(0,0,0,0.4)",
+          inset: -30,
+          borderRadius: 40,
+          boxShadow: "0 0 90px 20px rgba(255,210,31,0.28), 0 0 220px 40px rgba(80,140,255,0.35)",
         }}
       />
-    ))}
-    {/* faixa amarela no topo */}
-    <div
-      style={{
-        position: "absolute",
-        left: -6,
-        right: -6,
-        top: -26,
-        height: 34,
-        borderRadius: 10,
-        background: gradients.pillGold,
-        boxShadow: "inset 0 5px 0 rgba(255,255,255,0.5), 0 8px 0 #C98200, 0 14px 24px rgba(0,0,0,0.35)",
-      }}
-    />
-    {SHELF.tiers.map((y) => (
-      <Board key={y} y={y - SHELF.top} />
-    ))}
-  </div>
-);
-
-/** Pedestal cilíndrico do ventilador. */
-const Pedestal: React.FC<{ x: number; top: number; width: number; height: number }> = ({ x, top, width, height }) => (
-  <div style={{ position: "absolute", left: x - width / 2, top, width, height: height + 30 }}>
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        top: 26,
-        width,
-        height,
-        borderRadius: `0 0 ${width / 2}px ${width / 2}px / 0 0 30px 30px`,
-        background: `linear-gradient(90deg, ${colors.navy} 0%, ${colors.royal} 40%, ${colors.blue} 70%, ${colors.navy} 100%)`,
-        boxShadow: "0 24px 30px rgba(0,0,0,0.5)",
-      }}
-    />
-    <div
-      style={{
-        position: "absolute",
-        left: 18,
-        right: 18,
-        top: 26 + height * 0.62,
-        height: 6,
-        borderRadius: 3,
-        background: "#FFF3A0",
-        boxShadow: `0 0 10px ${colors.yellow}, 0 0 22px rgba(255,210,31,0.8)`,
-      }}
-    />
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        top: 0,
-        width,
-        height: 56,
-        borderRadius: "50%",
-        background: `radial-gradient(60% 60% at 50% 40%, #4C74FF 0%, ${colors.blue} 70%, ${colors.navy} 100%)`,
-        boxShadow: `0 0 0 5px ${colors.yellow}, 0 0 30px rgba(255,210,31,0.6)`,
-      }}
-    />
-  </div>
-);
-
-type Slot = { id: string; x: number; bottom: number; w: number; h: number; at: number };
-
-/** Posições: 2 produtos por prateleira; ventilador sobre o pedestal à direita. */
-const SLOTS: Slot[] = [
-  { id: "chaleira", x: 210, bottom: SHELF.tiers[0] - 16, w: 270, h: 300, at: 3 },
-  { id: "jarra", x: 530, bottom: SHELF.tiers[0] - 16, w: 230, h: 335, at: 6 },
-  { id: "panela", x: 225, bottom: SHELF.tiers[1] - 16, w: 330, h: 250, at: 9 },
-  { id: "tacas", x: 545, bottom: SHELF.tiers[1] - 16, w: 320, h: 200, at: 12 },
-  { id: "ventilador", x: 905, bottom: 1488, w: 300, h: 610, at: 14 },
-];
-
-const ProductOnShelf: React.FC<{ product: Product; slot: Slot }> = ({ product, slot }) => {
-  const frame = useCurrentFrame();
-  const k = pop(frame, slot.at, 11, 210);
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: slot.x - slot.w / 2,
-        top: slot.bottom - slot.h,
-        width: slot.w,
-        height: slot.h,
-        transform: `translateY(${(1 - k) * -260}px) scale(${0.85 + 0.15 * k})`,
-        transformOrigin: "50% 100%",
-        opacity: Math.min(1, (frame - slot.at) / 3),
-        filter: "drop-shadow(0 14px 14px rgba(0,0,0,0.5))",
-      }}
-    >
-      <Img src={staticFile(product.image)} style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "50% 100%" }} />
+      {/* fundo perfurado */}
+      <div
+        style={{
+          position: "absolute",
+          left: POST - 2,
+          right: POST - 2,
+          top: 70,
+          bottom: 20,
+          background: `radial-gradient(circle, rgba(2,8,40,0.55) 2.6px, rgba(0,0,0,0) 3.4px) 0 0 / 26px 26px, linear-gradient(180deg, #1D3FCB 0%, #142FA8 50%, #0E2386 100%)`,
+          boxShadow: "inset 0 26px 30px rgba(0,0,0,0.45), inset 14px 0 24px rgba(0,0,0,0.35), inset -14px 0 24px rgba(0,0,0,0.35)",
+        }}
+      />
+      {/* sombra de cada prateleira no fundo (profundidade) */}
+      {G.boards.slice(0, -1).map((y) => (
+        <div
+          key={`sh-${y}`}
+          style={{
+            position: "absolute",
+            left: POST,
+            right: POST,
+            top: at(y) - LIP - 34,
+            height: 34,
+            background: "linear-gradient(0deg, rgba(0,0,0,0.35), rgba(0,0,0,0))",
+          }}
+        />
+      ))}
+      {/* colunas metálicas com furação */}
+      {[0, G.width - POST].map((x) => (
+        <div
+          key={x}
+          style={{
+            position: "absolute",
+            left: x,
+            top: 40,
+            width: POST,
+            bottom: 0,
+            borderRadius: 6,
+            background: METAL,
+            boxShadow: "0 12px 24px rgba(0,0,0,0.5)",
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              left: POST / 2 - 4,
+              top: 50,
+              bottom: 40,
+              width: 8,
+              background: "repeating-linear-gradient(180deg, rgba(3,10,46,0.75) 0 12px, rgba(0,0,0,0) 12px 26px)",
+              borderRadius: 2,
+            }}
+          />
+        </div>
+      ))}
+      {/* base / rodapé */}
+      <div
+        style={{
+          position: "absolute",
+          left: -6,
+          right: -6,
+          bottom: 0,
+          height: 30,
+          borderRadius: 6,
+          background: `linear-gradient(180deg, ${colors.navy}, ${colors.ink})`,
+          boxShadow: "0 18px 30px rgba(0,0,0,0.6)",
+        }}
+      />
+      {G.boards.map((y) => (
+        <Board key={y} y={at(y)} />
+      ))}
+      {/* placa superior com a logo */}
+      <div
+        style={{
+          position: "absolute",
+          left: -14,
+          right: -14,
+          top: 0,
+          height: 124,
+          borderRadius: 16,
+          background: `linear-gradient(180deg, ${colors.royal} 0%, ${colors.blue} 55%, ${colors.navy} 100%)`,
+          border: `5px solid ${colors.yellow}`,
+          boxShadow: `inset 0 6px 0 rgba(255,255,255,0.25), 0 0 26px rgba(255,210,31,0.55), 0 14px 26px rgba(0,0,0,0.5)`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Img src={staticFile(media.logo)} style={{ height: 108, filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.4))" }} />
+      </div>
     </div>
   );
 };
 
-/** 19,4–20,65 s · "E muito mais!" — todos os produtos na gôndola, ventilador no pedestal. */
+/** Pedestal cilíndrico (dois degraus) do ventilador. */
+const Pedestal: React.FC<{ x: number; top: number; width: number; height: number }> = ({ x, top, width, height }) => {
+  const cap = 64;
+  const side = `linear-gradient(90deg, ${colors.ink} 0%, ${colors.blue} 25%, #5B82FF 42%, ${colors.royal} 60%, ${colors.navy} 100%)`;
+  return (
+    <div style={{ position: "absolute", left: x - width / 2, top, width, height: height + cap }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: cap / 2,
+          width,
+          height,
+          borderRadius: `0 0 50% 50% / 0 0 ${cap / 2}px ${cap / 2}px`,
+          background: side,
+          boxShadow: "0 30px 40px rgba(0,0,0,0.6)",
+        }}
+      />
+      {/* faixa amarela com LED */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width,
+          top: cap / 2 + height * 0.18,
+          height: 30,
+          background: `linear-gradient(90deg, #B37400 0%, ${colors.yellow} 30%, ${colors.yellowLight} 45%, ${colors.yellow} 62%, #B37400 100%)`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 20,
+          right: 20,
+          top: cap / 2 + height * 0.7,
+          height: 5,
+          borderRadius: 3,
+          background: "#FFFBE6",
+          boxShadow: `0 0 10px #FFF3A0, 0 0 24px ${colors.yellow}`,
+        }}
+      />
+      {/* tampo */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width,
+          height: cap,
+          borderRadius: "50%",
+          background: "radial-gradient(70% 70% at 45% 35%, #FFFFFF 0%, #E6ECF8 45%, #B9C6E2 100%)",
+          boxShadow: `0 0 0 5px ${colors.yellow}, 0 0 30px rgba(255,210,31,0.6)`,
+        }}
+      />
+    </div>
+  );
+};
+
+type Slot = { id: string; x: number; bottom: number; h: number; at: number; shadow: number };
+
+const b = (i: number) => G.boards[i] - LIP / 2;
+/** Posições dos produtos (x = centro, bottom = onde pousa, h = altura). */
+const SLOTS: Slot[] = [
+  { id: "chaleira", x: G.left + 175, bottom: b(0), h: 262, at: 3, shadow: 220 },
+  { id: "jarra", x: G.left + 445, bottom: b(0), h: 288, at: 6, shadow: 150 },
+  { id: "panela", x: G.left + G.width / 2, bottom: b(1), h: 290, at: 9, shadow: 330 },
+  { id: "tacas", x: G.left + G.width / 2, bottom: b(2), h: 270, at: 12, shadow: 460 },
+];
+const FAN = { x: 836, pedTop: 1620, pedWidth: 420, pedHeight: 130, h: 900, at: 12 };
+
+const ContactShadow: React.FC<{ x: number; y: number; w: number; k: number }> = ({ x, y, w, k }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x - w / 2,
+      top: y - 10,
+      width: w,
+      height: 20,
+      borderRadius: "50%",
+      background: "radial-gradient(closest-side, rgba(0,0,0,0.55), rgba(0,0,0,0))",
+      opacity: k,
+    }}
+  />
+);
+
+const ProductImg: React.FC<{ product: Product; x: number; bottom: number; h: number; at: number; shadow: number }> = ({
+  product,
+  x,
+  bottom,
+  h,
+  at,
+  shadow,
+}) => {
+  const frame = useCurrentFrame();
+  const k = pop(frame, at, 11, 210);
+  const vis = Math.min(1, Math.max(0, (frame - at) / 3));
+  return (
+    <>
+      <ContactShadow x={x} y={bottom} w={shadow} k={vis * Math.min(1, k)} />
+      <div
+        style={{
+          position: "absolute",
+          left: x - 400,
+          width: 800,
+          top: bottom - h,
+          height: h,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "flex-end",
+          transform: `translateY(${(1 - k) * -280}px) scale(${0.85 + 0.15 * k})`,
+          transformOrigin: "50% 100%",
+          opacity: vis,
+        }}
+      >
+        <Img src={staticFile(product.image)} style={{ height: h, filter: "drop-shadow(0 10px 10px rgba(0,0,0,0.35))" }} />
+      </div>
+    </>
+  );
+};
+
+/** 19,4–20,65 s · "E muito mais!" — produtos na gôndola, ventilador no pedestal. */
 export const MuitoMaisScene: React.FC = () => {
   const frame = useCurrentFrame();
   const s = scenes.muitoMais;
   const at = f(s.at) - f(s.from);
   const t = slam(frame, at, { from: 2.2 });
-  const shelfIn = pop(frame, 0, 13, 170);
-  const pedIn = pop(frame, 4, 13, 170);
+  const shelfIn = pop(frame, 0, 14, 160);
+  const pedIn = pop(frame, 4, 14, 160);
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
+  const fan = byId["ventilador"];
 
   return (
     <AbsoluteFill>
-      <Background floorY={1560} />
-      <RisingSmoke count={7} bottom={1900} rise={800} opacity={0.18} seed="mais" />
+      <Background floorY={1790} />
+      {/* sombra no piso */}
+      <div
+        style={{
+          position: "absolute",
+          left: -40,
+          right: -40,
+          top: 1770,
+          height: 120,
+          borderRadius: "50%",
+          background: "radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0))",
+        }}
+      />
 
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - shelfIn) * 500}px)`, opacity: Math.min(1, shelfIn * 2) }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - shelfIn) * 600}px)`, opacity: Math.min(1, shelfIn * 2) }}>
         <Gondola />
       </div>
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - pedIn) * 500}px)`, opacity: Math.min(1, pedIn * 2) }}>
-        <Pedestal x={905} top={1460} width={260} height={170} />
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - pedIn) * 600}px)`, opacity: Math.min(1, pedIn * 2) }}>
+        <Pedestal x={FAN.x} top={FAN.pedTop} width={FAN.pedWidth} height={FAN.pedHeight} />
       </div>
 
       {SLOTS.map((slot) => {
         const p = byId[slot.id];
-        return p ? <ProductOnShelf key={slot.id} product={p} slot={slot} /> : null;
+        return p ? <ProductImg key={slot.id} product={p} {...slot} /> : null;
       })}
-      {SLOTS.map((slot) => (
-        <Explosion key={`ex-${slot.id}`} at={slot.at + 5} x={slot.x} y={slot.bottom - 20} scale={0.3} rays={8} sparks={12} seed={`mm-${slot.id}`} />
+      {fan && <ProductImg product={fan} x={FAN.x} bottom={FAN.pedTop + 36} h={FAN.h} at={FAN.at} shadow={300} />}
+
+      {[...SLOTS, { id: "ventilador", x: FAN.x, bottom: FAN.pedTop + 36, at: FAN.at }].map((slot) => (
+        <Explosion key={`ex-${slot.id}`} at={slot.at + 5} x={slot.x} y={slot.bottom - 20} scale={0.28} rays={8} sparks={12} seed={`mm-${slot.id}`} />
       ))}
 
-      <div style={{ position: "absolute", left: 540, top: 560 }}>
-        <SideRays at={at + 4} spread={430} length={96} thickness={26} />
+      <div style={{ position: "absolute", left: 540, top: 330 }}>
+        <SideRays at={at + 4} spread={420} length={90} thickness={24} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 120, display: "flex", justifyContent: "center" }}>
         <div style={{ opacity: t.opacity, transform: `scale(${t.scale})` }}>
-          <Text3D text={"E MUITO\nMAIS!"} size={200} face={gradients.gold} depth={28} lineHeight={1.02} />
+          <Text3D text={"E MUITO\nMAIS!"} size={180} face={gradients.gold} depth={26} lineHeight={1.02} />
         </div>
       </div>
       <ScreenFlash at={at} peak={0.45} decay={8} />
