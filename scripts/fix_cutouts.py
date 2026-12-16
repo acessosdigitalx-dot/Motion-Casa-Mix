@@ -1,7 +1,10 @@
 """Ajustes finos nos recortes gerados por extract_cutouts.py.
 - chaleira_produto: remove o pedaço do card de preço e reconstrói a alça (inpainting)
 - jarra_produto: remove o círculo de detalhe e a seta amarela
-- tacas_preco: recorta o card com máscara geométrica (o fundo azul confunde o recorte automático)"""
+- tacas_preco: recorta o card com máscara geométrica (o fundo azul confunde o recorte automático)
+- tacas_produto: devolve o pé da taça da direita (coberto pelo card na arte) e tira o resto da etiqueta
+- ventilador_preco: recorta o card pela cor do fundo claro (o recorte automático perdeu a ponta direita)
+Rode na escala original (antes de upscale_cutouts.py)."""
 import os
 import numpy as np
 import cv2
@@ -117,9 +120,71 @@ def tacas_preco():
     out.save(os.path.join(R, "tacas_preco.png"), optimize=True)
 
 
+def tacas_produto():
+    arr = load("tacas_produto")
+    h, w = arr.shape[:2]
+    pad = 60
+    arr = np.pad(arr, ((0, 0), (0, pad), (0, 0)))
+    w += pad
+    yy, xx = np.mgrid[0:h, 0:w]
+    a = arr[..., 3]
+    # resto amarelo da etiqueta "Por apenas"
+    hsv = cv2.cvtColor(arr[..., :3], cv2.COLOR_RGB2HSV)
+    blob = (xx > 700) & (yy > 360) & (hsv[..., 0] > 10) & (hsv[..., 0] < 40) & (hsv[..., 1] > 80)
+    blob = cv2.dilate(blob.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool) & (xx > 700) & (yy > 360)
+    a[blob] = 0
+
+    def stem_center(x0, x1, y):
+        cols = np.where(a[y - 6 : y + 6, x0:x1].max(0) > 128)[0]
+        return x0 + (cols.min() + cols.max()) / 2
+
+    # fim da haste da taça da direita
+    rows = [y for y in range(300, h) if a[y, 740:840].max() > 128]
+    y_end = max(rows)
+    yb = y_end - 14
+    mc = stem_center(400, 520, yb)
+    rc = stem_center(740, 840, yb)
+    dx = int(round(rc - mc))
+    half = 135
+    src = arr[yb:h, int(mc) - half : int(mc) + half].copy()
+    dst = arr[yb:h, int(mc) - half + dx : int(mc) + half + dx]
+    sa = src[..., 3:4].astype(np.float32) / 255
+    da = dst[..., 3:4].astype(np.float32) / 255
+    # emenda suave nas primeiras linhas
+    fade = np.clip((np.arange(src.shape[0]) - 2) / 12, 0, 1)[:, None, None]
+    sa = sa * fade
+    out_a = sa + da * (1 - sa)
+    out_rgb = (src[..., :3] * sa + dst[..., :3] * da * (1 - sa)) / np.maximum(out_a, 1e-6)
+    dst[..., :3] = out_rgb.clip(0, 255).astype(np.uint8)
+    dst[..., 3:4] = (out_a * 255).astype(np.uint8)
+    save("tacas_produto", arr)
+
+
+def ventilador_preco():
+    x0, y0, x1, y1 = 672, 528, 1084, 816
+    art = np.array(Image.open(os.path.join(A, "ventilador.jpg")).convert("RGB").crop((x0, y0, x1, y1)))
+    hsv = cv2.cvtColor(art, cv2.COLOR_RGB2HSV)
+    v = hsv[..., 2].astype(np.int32)
+    sat = hsv[..., 1].astype(np.int32)
+    bg_like = ((v > 200) & (sat < 40)).astype(np.uint8)
+    # fundo = região clara ligada às bordas do recorte
+    n, lab = cv2.connectedComponents(bg_like, connectivity=4)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    bg = np.isin(lab, list(border))
+    card = (~bg).astype(np.uint8)
+    # fica só o maior bloco (o card); descarta pedaços do ventilador e da fita
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(card, connectivity=8)
+    big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    card = (lab == big).astype(np.uint8)
+    card = cv2.morphologyEx(card, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    alpha = cv2.GaussianBlur(card.astype(np.float32) * 255, (0, 0), 0.9)
+    out = np.dstack([art, alpha.clip(0, 255).astype(np.uint8)])
+    save("ventilador_preco", out)
+
+
 if __name__ == "__main__":
     import sys
-    todo = sys.argv[1:] or ["chaleira", "jarra", "tacas_preco"]
+    todo = sys.argv[1:] or ["chaleira", "jarra", "tacas_preco", "tacas_produto", "ventilador_preco"]
     for name in todo:
         globals()[name]()
     print("ok")

@@ -1,6 +1,5 @@
 chaleira_preco.png
 chaleira_produto.png
-jarra_detalhe.png
 jarra_preco.png
 jarra_produto.png
 lockup_inauguracao.png

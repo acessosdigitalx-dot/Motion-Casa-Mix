@@ -104,7 +104,7 @@ export const products: Product[] = [
     image: "recortes/jarra_produto.png",
     priceCard: "recortes/jarra_preco.png",
     priceCardWidth: 760,
-    badge: { src: "recortes/jarra_detalhe.png", width: 230, side: "right", top: 760 },
+    badge: null,
   },
   {
     id: "chaleira",

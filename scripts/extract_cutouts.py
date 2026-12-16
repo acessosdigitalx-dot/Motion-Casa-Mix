@@ -23,7 +23,6 @@ JOBS = [
     ("tacas_produto", "tacas.jpg", (72, 640, 1014, 1150)),
     ("tacas_preco", "tacas.jpg", (622, 1062, 1008, 1258)),
     ("jarra_produto", "jarra.jpg", (130, 480, 600, 1240)),
-    ("jarra_detalhe", "jarra.jpg", (436, 872, 676, 1110)),
     ("jarra_preco", "jarra.jpg", (676, 886, 1058, 1088)),
     ("unidades_100", "jarra.jpg", (616, 1082, 1066, 1222)),
     ("lockup_inauguracao", "panela.jpg", (140, 18, 946, 402)),
